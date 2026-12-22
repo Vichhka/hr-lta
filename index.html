@@ -123,6 +123,13 @@
   .big-img.on{display:flex}.big-img img{max-width:92vw;max-height:88vh;border-radius:12px}
   .muted{color:var(--mute);font-size:13px}
   /* leave */
+  .rcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+  .rc{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:50px;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--mute)}
+  .rc b{font-size:14px;color:#fff;border-radius:6px;padding:1px 6px;min-width:30px;text-align:center;background:var(--c,#B0B8C4)}
+  .rc.now{outline:2px solid var(--gold)}.rc.sel{outline:2px solid var(--navy)}.rc.empty{visibility:hidden}
+  .sc-M{--c:#2F80ED}.sc-E{--c:#E07A1F}.sc-N{--c:#14284B}.sc-OFF{--c:#9AA3AF}.sc-AL{--c:#1E9E5A}.sc-SL{--c:#E0457B}.sc-UPL{--c:#7A8494}.sc-PH{--c:#C83A3A}.sc-X{--c:#9B51E0}
+  .rlegend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px}.rlegend span{display:inline-flex;align-items:center;gap:4px}.rlegend i{width:10px;height:10px;border-radius:3px;background:var(--c);display:inline-block}
+  .rshift{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.rshift h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:8px}
   .lt-AL{--c:#2F80ED}.lt-SL{--c:#E0457B}.lt-UL{--c:#7A8494}.lt-PH{--c:#F2994A}.lt-OFF{--c:#9B51E0}
   .ltag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;color:#fff;background:var(--c,#888);white-space:nowrap}
   .lvcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
@@ -264,6 +271,14 @@ const TXT = {
   leaveAdm:['Leave requests','ຄຳຂໍລາພັກ'], allT:['All','ທັງໝົດ'], noLeave:['No leave requests.','ບໍ່ມີຄຳຂໍລາພັກ.'],
   certView:['View medical certificate','ເບິ່ງໃບຢັ້ງຢືນແພດ'], dlLeave:['Download leave CSV (this month)','ດາວໂຫຼດ CSV ລາພັກ (ເດືອນນີ້)'],
   legendL:['Filled dot = approved, hollow dot = waiting. Tap a day to see who is on leave.','ວົງເຕັມ = ອະນຸມັດແລ້ວ, ວົງວ່າງ = ລໍຖ້າ. ແຕະວັນທີເພື່ອເບິ່ງຜູ້ລາພັກ.'],
+  rosterBtn:['My roster','ຕາຕະລາງວຽກຂອງຂ້ອຍ'], rosterSub:['My shifts and who works with me','ກະຂອງຂ້ອຍ ແລະ ໃຜເຮັດວຽກນຳ'],
+  rosterTitle:['Staff roster','ຕາຕະລາງວຽກ'], rosterNone:['No roster for this period yet.','ຍັງບໍ່ມີຕາຕະລາງວຽກສຳລັບໄລຍະນີ້.'],
+  rosterNoMe:['Your name is not on this roster. Ask HR.','ບໍ່ພົບຊື່ຂອງທ່ານໃນຕາຕະລາງນີ້. ກະລຸນາແຈ້ງ HR.'],
+  rosterTap:['Tap a day to see who is on each shift.','ແຕະວັນທີເພື່ອເບິ່ງວ່າໃຜເຮັດກະໃດ.'],
+  onShift:['On shift','ເຂົ້າກະ'], offLeave:['OFF / leave','OFF / ລາພັກ'], nobody:['Nobody','ບໍ່ມີ'],
+  cOFF:['OFF','OFF'], cAL:['Annual leave','ລາພັກປະຈຳປີ'], cSL:['Sick leave','ລາປ່ວຍ'], cUPL:['Unpaid leave','ລາບໍ່ຮັບເງິນເດືອນ'], cPH:['Public holiday','ວັນພັກ'],
+  grp0:['Supervisors','ຫົວໜ້າ'], grp1:['Attendants','ພະນັກງານ'], grp2:['Others','ອື່ນໆ'], grp3:['EGM Technicians','ຊ່າງເຕັກນິກ EGM'],
+  rosterWarn:['Approved, but the roster was not updated: ','ອະນຸມັດແລ້ວ, ແຕ່ບໍ່ໄດ້ບັນທຶກໃນຕາຕະລາງວຽກ: '],
   onLeaveDay:['On leave','ລາພັກ'], nobodyDay:['Nobody on leave this day.','ບໍ່ມີຜູ້ລາພັກມື້ນີ້.']
 };
 const ERR_LO = {
@@ -370,7 +385,7 @@ function staff(){
   if (saved) { me = saved; show('home'); refresh(); }
   else renderLogin();
 }
-function show(v){ view = v; ({ home: renderHome, forgot: renderForgot, leave: renderLeave, review: () => reviewOpen('sup') })[v](); window.scrollTo(0, 0); }
+function show(v){ view = v; ({ home: renderHome, forgot: renderForgot, leave: renderLeave, roster: () => { ro = { off: 0, day: '', data: null }; renderRoster(); }, review: () => reviewOpen('sup') })[v](); window.scrollTo(0, 0); }
 const staffCred = () => ({ id: me.id, pin: me.pin, device: deviceId() });
 
 function renderLogin(msg = ''){
@@ -422,6 +437,7 @@ function renderHome(){
       </div>
       <div class="last">${last ? `${t('last')}: <b>${t('w' + last.type)}</b> ${esc(fmtDay(last.date))} ${t('at')} ${esc(last.time)}` : t('noneMonth')}</div>
       <button class="linkbtn" id="leaveBtn"><div><b>${t('leaveBtn')}${(me.leaves || []).some(l => l.status === 'PENDING') ? ` <span class="pill PENDING">${t('PENDING')}</span>` : ''}</b><span>${t('leaveSub')}</span></div><i>›</i></button>
+      <button class="linkbtn" id="rosterBtn"><div><b>📅 ${t('rosterBtn')}</b><span>${t('rosterSub')}</span></div><i>›</i></button>
       ${me.role === 'SUPERVISOR' ? `<button class="linkbtn sup" id="supBtn"><div><b>${t('supBtn')}</b><span>${t('supSub')}</span></div><i>›</i></button>` : ''}
       ${me.role === 'ADMIN' ? `<button class="linkbtn sup" id="supBtn"><div><b>${t('adminBtn')}</b><span>${t('adminSub')}</span></div><i>›</i></button>` : ''}
       <div class="card" style="margin-top:14px">
@@ -434,6 +450,7 @@ function renderHome(){
   document.querySelectorAll('.punch button').forEach(b => b.onclick = () => startPunch(b.dataset.t));
   if ($('#supBtn')) $('#supBtn').onclick = () => show('review');
   $('#leaveBtn').onclick = () => show('leave');
+  $('#rosterBtn').onclick = () => show('roster');
   clearInterval(clockTimer);
   const tick = () => {
     const n = new Date();
@@ -918,6 +935,61 @@ function renderLeave(){
   });
 }
 
+/* ======================= ROSTER ======================= */
+const shiftOf = c => { c = String(c || '').toUpperCase(); if (c === '9' || c === '8') return 'M'; if (c === '5' || c === '4') return 'E'; if (c === '1' || c === '12' || c === '0') return 'N'; if (['OFF','AL','SL','UPL','PH'].includes(c)) return c; return c ? 'X' : ''; };
+const shiftLbl = k => ({ M: t('shM'), E: t('shE'), N: t('shN') })[k] || t('c' + k) || k;
+let ro = { off: 0, day: '', data: null };
+async function renderRoster(off){
+  if (off !== undefined && off !== ro.off) { ro.off = off; ro.data = null; ro.day = ''; }
+  const head = topbar(`<button id="backBtn">‹ ${t('back')}</button>`);
+  if (!ro.data){
+    app.innerHTML = head + `<main><div class="card muted">${t('wait')}…</div></main>`;
+    $('#backBtn').onclick = () => show('home');
+    try{ ro.data = await api('roster', { ...staffCred(), offset: ro.off }); }
+    catch(e){ app.innerHTML = head + `<main><div class="card err">${esc(e.message)}</div></main>`; $('#backBtn').onclick = () => show('home'); return; }
+  }
+  const d = ro.data;
+  const nav = `<div class="lvmonth"><button id="rPrev" ${ro.off <= -1 ? 'disabled' : ''}>‹</button><b>${d.none ? '' : esc(fmtDay(d.from)) + ' – ' + esc(fmtDay(d.to))}</b><button id="rNext" ${ro.off >= 1 ? 'disabled' : ''}>›</button></div>`;
+  if (d.none){
+    app.innerHTML = head + `<main><div class="card"><div class="who">${t('rosterTitle')}</div>${nav}<div class="muted" style="margin-top:10px">${t('rosterNone')}</div></div></main>`;
+  } else {
+    const mine = d.rows.find(r => r.name === d.me);
+    if (!ro.day) ro.day = d.days.includes(today()) ? today() : d.days[0];
+    const wk = LANG === 'lo' ? ['ຈ','ອ','ພ','ພຫ','ສ','ສ','ອາ'] : ['Mo','Tu','We','Th','Fr','Sa','Su'];
+    const off0 = (new Date(d.days[0] + 'T12:00:00').getDay() + 6) % 7;
+    let cells = wk.map(w => `<div class="lvh">${w}</div>`).join('') + '<div class="rc empty"></div>'.repeat(off0);
+    d.days.forEach((day, k) => {
+      const c = mine ? mine.codes[k] : '', s = shiftOf(c);
+      cells += `<button class="rc sc-${s} ${day === today() ? 'now' : ''} ${day === ro.day ? 'sel' : ''}" data-rday="${day}">${Number(day.slice(8))}${c ? `<b>${esc(c)}</b>` : ''}</button>`;
+    });
+    const k = d.days.indexOf(ro.day);
+    const by = {}; d.rows.forEach(r => { const s = shiftOf(r.codes[k]); if (s) (by[s] = by[s] || []).push(r); });
+    const people = list => list.map(r => `<span class="chip" style="${r.name === d.me ? 'background:var(--navy);color:#fff;border-color:var(--navy)' : ''}">${esc(r.name)}</span>`).join(' ');
+    const shiftBox = s => `<div class="rshift sc-${s}"><h4><span class="ltag" style="background:var(--c)">${shiftLbl(s)}</span> ${s === 'M' ? '08:00–16:00' : s === 'E' ? '16:00–00:00' : '00:00–08:00'}</h4>${
+      [0,1,2,3].map(g => { const l = (by[s] || []).filter(r => r.group === g); return l.length ? `<div class="muted" style="margin:4px 0 2px">${t('grp' + g)}</div><div class="chips">${people(l)}</div>` : ''; }).join('') || `<span class="muted">${t('nobody')}</span>`}</div>`;
+    const away = ['OFF','AL','SL','UPL','PH','X'].flatMap(s => (by[s] || []).map(r => ({ r, s })));
+    app.innerHTML = head + `<main>
+      <div class="card">
+        <div class="who">${t('rosterTitle')}</div>
+        <div class="hello">${esc(me.name)}</div>
+        ${nav}
+        ${mine ? `<div class="rcal">${cells}</div>` : `<div class="err">${t('rosterNoMe')}</div>`}
+        <div class="rlegend">${['M','E','N','OFF','AL','SL','UPL','PH'].map(s => `<span class="sc-${s}"><i></i>${shiftLbl(s)}</span>`).join('')}</div>
+        <div class="muted" style="margin-top:6px">${t('rosterTap')}</div>
+      </div>
+      <div class="card">
+        <h3>${esc(fmtDay(ro.day))} · ${t('onShift')}</h3>
+        ${['M','E','N'].map(shiftBox).join('')}
+        ${away.length ? `<div class="rshift"><h4>${t('offLeave')}</h4><div class="chips">${away.map(x => `<span class="chip">${esc(x.r.name)} <span class="ltag sc-${x.s}" style="background:var(--c)">${esc(x.r.codes[k])}</span></span>`).join(' ')}</div></div>` : ''}
+      </div></main>`;
+    app.querySelectorAll('[data-rday]').forEach(b => b.onclick = () => { ro.day = b.dataset.rday; renderRoster(); });
+  }
+  bindLang(() => renderRoster());
+  $('#backBtn').onclick = () => show('home');
+  if ($('#rPrev')) $('#rPrev').onclick = () => renderRoster(ro.off - 1);
+  if ($('#rNext')) $('#rNext').onclick = () => renderRoster(ro.off + 1);
+}
+
 /* ---- admin: calendar + list by type ---- */
 let lv = { month: today().slice(0, 7), type: 'ALL', day: '' };
 function leavesOn(day){
@@ -963,7 +1035,7 @@ function renderLeaveCard(){
   box.querySelectorAll('[data-lmon]').forEach(b => b.onclick = () => { const d = new Date(y, m - 1 + Number(b.dataset.lmon), 1); lv.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; lv.day = ''; renderLeaveCard(); });
   box.querySelectorAll('[data-ldec]').forEach(b => b.onclick = async () => {
     if (b.dataset.ldec === 'REJECTED' && !confirm(t('rejectQ'))) return; b.disabled = true;
-    try{ await api('leaveDecide', { ...rvCred(), leaveId: b.dataset.lid, decision: b.dataset.ldec }); reviewOpen(rv.mode, rv.date); }
+    try{ const r = await api('leaveDecide', { ...rvCred(), leaveId: b.dataset.lid, decision: b.dataset.ldec }); if (r.rosterError) alert(t('rosterWarn') + r.rosterError); reviewOpen(rv.mode, rv.date); }
     catch(e){ alert(e.message); b.disabled = false; }
   });
   box.querySelectorAll('[data-lcert]').forEach(b => b.onclick = async () => {
