@@ -12,6 +12,7 @@
 <title>HR LTA</title>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
   :root{--navy:#14284B;--navy2:#1F3A5F;--gold:#C9A227;--gold2:#E7C873;--in:#1E9E5A;--out:#E07A1F;--bg:#F3F5F8;--card:#fff;--ink:#17202B;--mute:#6B7685;--line:#E2E6EC;--bad:#C83A3A;--ok:#1E9E5A}
   *{box-sizing:border-box}
@@ -281,6 +282,14 @@ const TXT = {
   rosterWarn:['Approved, but the roster was not updated: ','ອະນຸມັດແລ້ວ, ແຕ່ບໍ່ໄດ້ບັນທຶກໃນຕາຕະລາງວຽກ: '],
   balTitle:['My leave balance','ວັນລາຄົງເຫຼືອຂອງຂ້ອຍ'], balLeft:['left','ຍັງເຫຼືອ'], balOf:['of','ຈາກ'], balUsed:['used','ໃຊ້ແລ້ວ'], balPend:['waiting','ລໍຖ້າ'],
   balYear:['Leave year','ປີການລາ'], balWarn:['More than your balance','ເກີນວັນລາທີ່ເຫຼືອ'],
+  pushTitle:['Phone notifications','ການແຈ້ງເຕືອນໃນໂທລະສັບ'], pushOn:['Turn on notifications','ເປີດການແຈ້ງເຕືອນ'],
+  pushSub:['Get messages from HR on your phone','ຮັບຂໍ້ຄວາມຈາກ HR ໃນໂທລະສັບຂອງທ່ານ'], pushDone:['Notifications are on ✓','ເປີດການແຈ້ງເຕືອນແລ້ວ ✓'],
+  pushBlocked:['Notifications are blocked. Allow them for this site in your phone settings.','ການແຈ້ງເຕືອນຖືກບລັອກ. ກະລຸນາອະນຸຍາດໃນການຕັ້ງຄ່າໂທລະສັບ.'],
+  pushIos:['iPhone: tap Share ⬆ → "Add to Home Screen", open HR LTA from the Home Screen, then turn on notifications.','iPhone: ແຕະ Share ⬆ → "Add to Home Screen", ເປີດ HR LTA ຈາກໜ້າຈໍຫຼັກ, ແລ້ວເປີດການແຈ້ງເຕືອນ.'],
+  msgs:['Messages from HR','ຂໍ້ຄວາມຈາກ HR'], newTag:['New','ໃໝ່'],
+  ntTitle:['Send message to staff','ສົ່ງຂໍ້ຄວາມຫາພະນັກງານ'], ntHead:['Title','ຫົວຂໍ້'], ntMsg:['Message','ຂໍ້ຄວາມ'],
+  ntAll:['All staff','ພະນັກງານທັງໝົດ'], ntPick:['Choose staff','ເລືອກພະນັກງານ'], ntSend:['Send to phones','ສົ່ງໄປໂທລະສັບ'],
+  ntSent:['Sent','ສົ່ງແລ້ວ'], ntRecent:['Sent messages','ຂໍ້ຄວາມທີ່ສົ່ງແລ້ວ'], ntSure:['Send this message now?','ສົ່ງຂໍ້ຄວາມນີ້ດຽວນີ້ບໍ?'],
   onLeaveDay:['On leave','ລາພັກ'], nobodyDay:['Nobody on leave this day.','ບໍ່ມີຜູ້ລາພັກມື້ນີ້.']
 };
 const ERR_LO = {
@@ -412,7 +421,7 @@ function renderLogin(msg = ''){
     $('#go').disabled = true; $('#err').textContent = '';
     try{
       const r = await api('login', { id, pin, device: deviceId() });
-      me = { id: r.id, pin, name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [], balance: r.balance || null };
+      me = { id: r.id, pin, name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [], balance: r.balance || null, pushAppId: r.pushAppId || '', notices: r.notices || [] };
       store.set('hrlta_user', JSON.stringify(me));
       show('home');
     }catch(e){ $('#err').textContent = e.message; $('#go').disabled = false; }
@@ -442,6 +451,8 @@ function renderHome(){
       <button class="linkbtn" id="rosterBtn"><div><b>📅 ${t('rosterBtn')}</b><span>${t('rosterSub')}</span></div><i>›</i></button>
       ${me.role === 'SUPERVISOR' ? `<button class="linkbtn sup" id="supBtn"><div><b>${t('supBtn')}</b><span>${t('supSub')}</span></div><i>›</i></button>` : ''}
       ${me.role === 'ADMIN' ? `<button class="linkbtn sup" id="supBtn"><div><b>${t('adminBtn')}</b><span>${t('adminSub')}</span></div><i>›</i></button>` : ''}
+      ${pushCard()}
+      ${noticesCard()}
       <div class="card" style="margin-top:14px">
         <h3>${t('thisMonth')}</h3>
         <ul class="hist">${(me.history || []).map(h => `<li><span>${esc(fmtDay(h.date))}</span><span>${esc(h.time)} ${h.source === 'MANUAL' ? `<span class="pill MANUAL">${t('manual')}</span>` : ''} <span class="tag ${h.type}">${t('w' + h.type)}</span></span></li>`).join('') || `<li class="muted">${t('nothing')}</li>`}</ul>
@@ -453,6 +464,8 @@ function renderHome(){
   if ($('#supBtn')) $('#supBtn').onclick = () => show('review');
   $('#leaveBtn').onclick = () => show('leave');
   $('#rosterBtn').onclick = () => show('roster');
+  if ($('#pushBtn')) $('#pushBtn').onclick = askPush;
+  initPush(); markNoticesSeen();
   clearInterval(clockTimer);
   const tick = () => {
     const n = new Date();
@@ -504,7 +517,7 @@ function renderForgot(){
 async function refresh(){
   try{
     const r = await api('login', staffCred());
-    Object.assign(me, { name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [], balance: r.balance || null });
+    Object.assign(me, { name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [], balance: r.balance || null, pushAppId: r.pushAppId || '', notices: r.notices || [] });
     store.set('hrlta_user', JSON.stringify(me)); if (view === 'home') renderHome();
   }catch(e){
     if (/PIN|locked|active|ລະຫັດ|ລັອກ/i.test(e.message)) { store.del('hrlta_user'); renderLogin(e.message); }
@@ -675,6 +688,7 @@ function renderReview(){
         <div class="stat"><b>${d.rows.filter(r => r.status === 'FLAG').length}</b><span>${t('flagged')}</span></div>
       </div>` : ''}
       ${admin ? '<div class="card" id="lvCard"></div>' : ''}
+      <div class="card" id="ntCard"></div>
       <div class="${admin ? 'cols' : ''}">
         <div>
           ${pending.length || decided.length ? `<div class="card">
@@ -782,6 +796,7 @@ function renderReview(){
     $('#csv').onclick = downloadCsv;
   }
   if (admin) renderLeaveCard();
+  renderNotifyCard();
   loadThumbs();
 }
 
@@ -937,6 +952,90 @@ function renderLeave(){
     try{ const r = await api('leaveCancel', { ...staffCred(), leaveId: b.dataset.lcancel }); me.leaves = r.leaves; if (r.teamLeaves) me.teamLeaves = r.teamLeaves; if (r.balance !== undefined) me.balance = r.balance; store.set('hrlta_user', JSON.stringify(me)); renderLeave(); }
     catch(e){ alert(e.message); b.disabled = false; }
   });
+}
+
+/* ---- phone notifications (OneSignal web push) + messages ---- */
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+let pushReady = null;
+function initPush(){
+  if (!me || !me.pushAppId || pushReady || !('Notification' in window)) return;
+  pushReady = new Promise(res => {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async OS => {
+      try{
+        const dir = location.pathname.replace(/[^/]*$/, '');            // e.g. /hr-lta/
+        await OS.init({ appId: me.pushAppId, serviceWorkerPath: dir.slice(1) + 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: dir } });
+        await OS.login(me.id);
+        res(OS);
+      }catch(e){ console.log('push init', e); res(null); }
+    });
+  });
+}
+function pushCard(){
+  if (!me.pushAppId) return '';
+  const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+  if (perm === 'granted') return '';
+  let body;
+  if (isIos && !isStandalone()) body = `<div class="muted">${t('pushIos')}</div>`;
+  else if (perm === 'denied') body = `<div class="muted">${t('pushBlocked')}</div>`;
+  else if (perm === 'unsupported') body = `<div class="muted">${t('pushIos')}</div>`;
+  else body = `<button class="btn" id="pushBtn" style="margin-top:8px">🔔 ${t('pushOn')}</button>`;
+  return `<div class="card" style="margin-top:14px;background:#FFF8E6;border-color:#F0D9A0"><b>🔔 ${t('pushTitle')}</b><div class="muted">${t('pushSub')}</div>${body}</div>`;
+}
+async function askPush(){
+  initPush();
+  const OS = await pushReady;
+  try{
+    if (OS) await OS.Notifications.requestPermission();
+    else await Notification.requestPermission();
+  }catch(e){}
+  renderHome();
+}
+function seenNotices(){ try{ return JSON.parse(store.get('hrlta_seen') || '[]') }catch(e){ return [] } }
+function noticesCard(){
+  const list = (me.notices || []).slice(0, 5); if (!list.length) return '';
+  const seen = seenNotices();
+  return `<div class="card" style="margin-top:14px"><h3>📢 ${t('msgs')}</h3>${list.map(n => `
+    <div class="lvitem"><div class="h"><b>${esc(n.title || 'HR LTA')}</b>${seen.includes(n.id) ? '' : `<span class="pill PENDING">${t('newTag')}</span>`}</div>
+    <div style="white-space:pre-wrap;margin-top:4px">${esc(n.message)}</div><div class="d">${esc(n.sent)} · ${esc(n.by)}</div></div>`).join('')}</div>`;
+}
+function markNoticesSeen(){
+  const ids = (me.notices || []).map(n => n.id); if (!ids.length) return;
+  setTimeout(() => store.set('hrlta_seen', JSON.stringify(Array.from(new Set(seenNotices().concat(ids))).slice(-100))), 4000);
+}
+/* admin: send a message */
+async function renderNotifyCard(){
+  const box = $('#ntCard'); if (!box) return;
+  const staff = rv.data.staff || [];
+  box.innerHTML = `<h3>📢 ${t('ntTitle')}</h3>
+    <label>${t('ntHead')}</label><input id="ntH" maxlength="80">
+    <label>${t('ntMsg')}</label><textarea id="ntM" maxlength="1000"></textarea>
+    <div class="seg" style="margin-top:10px;grid-template-columns:1fr 1fr"><label><input type="radio" name="ntTo" value="ALL" checked><span>${t('ntAll')}</span></label><label><input type="radio" name="ntTo" value="PICK"><span>${t('ntPick')}</span></label></div>
+    <div id="ntList" class="chips" style="display:none;margin-top:8px">${staff.map(s => `<label class="chip" style="cursor:pointer"><input type="checkbox" value="${esc(s.id)}" style="width:auto;margin-right:4px">${esc(s.name)}</label>`).join('')}</div>
+    <button class="btn" id="ntSend">${t('ntSend')}</button><div class="err" id="ntErr"></div>
+    <div id="ntRecent" class="muted" style="margin-top:10px"></div>`;
+  document.querySelectorAll('input[name=ntTo]').forEach(i => i.onchange = () => { $('#ntList').style.display = radio('ntTo') === 'PICK' ? 'flex' : 'none'; });
+  $('#ntSend').onclick = async () => {
+    const b = $('#ntSend'); $('#ntErr').textContent = '';
+    const to = radio('ntTo') === 'PICK' ? [...document.querySelectorAll('#ntList input:checked')].map(x => x.value) : 'ALL';
+    if (!$('#ntM').value.trim()) return $('#ntErr').textContent = tErr('Write the message.');
+    if (!confirm(t('ntSure'))) return;
+    b.disabled = true;
+    try{
+      const r = await api('notify', { ...rvCred(), title: $('#ntH').value, message: $('#ntM').value, to });
+      $('#ntH').value = ''; $('#ntM').value = '';
+      const m = document.createElement('div'); m.className = 'okmsg'; m.textContent = `${t('ntSent')} · ${r.push}${r.recipients ? ' · ' + r.recipients + ' 📱' : ''}`; $('#ntErr').after(m);
+      loadRecent();
+    }catch(e){ $('#ntErr').textContent = e.message; }
+    b.disabled = false;
+  };
+  const loadRecent = async () => {
+    try{ const r = await api('notices', rvCred());
+      $('#ntRecent').innerHTML = r.rows.length ? `<b>${t('ntRecent')}</b>` + r.rows.slice(0, 8).map(n => `<div class="lvitem"><div class="h"><b>${esc(n.title || 'HR LTA')}</b><span class="muted">${esc(n.sent)}</span></div><div class="d">${esc(n.message)}</div><div class="d">→ ${esc(n.to)} · ${esc(n.push)}</div></div>`).join('') : '';
+    }catch(e){}
+  };
+  loadRecent();
 }
 
 /* ---- leave balance (from the admin's Leave Balance tab) ---- */
