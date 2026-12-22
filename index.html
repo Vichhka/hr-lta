@@ -275,10 +275,12 @@ const TXT = {
   rosterTitle:['Staff roster','ຕາຕະລາງວຽກ'], rosterNone:['No roster for this period yet.','ຍັງບໍ່ມີຕາຕະລາງວຽກສຳລັບໄລຍະນີ້.'],
   rosterNoMe:['Your name is not on this roster. Ask HR.','ບໍ່ພົບຊື່ຂອງທ່ານໃນຕາຕະລາງນີ້. ກະລຸນາແຈ້ງ HR.'],
   rosterTap:['Tap a day to see who is on each shift.','ແຕະວັນທີເພື່ອເບິ່ງວ່າໃຜເຮັດກະໃດ.'],
-  onShift:['On shift','ເຂົ້າກະ'], offLeave:['OFF / leave','OFF / ລາພັກ'], nobody:['Nobody','ບໍ່ມີ'],
+  onShift:['On shift','ເຂົ້າກະ'], pickDay:['Choose a day','ເລືອກວັນທີ'], pickDayErr:['Only last, this and next roster period can be shown.','ສະແດງໄດ້ສະເພາະຕາຕະລາງໄລຍະກ່ອນ, ໄລຍະນີ້ ແລະ ໄລຍະຕໍ່ໄປ.'], offLeave:['OFF / leave','OFF / ລາພັກ'], nobody:['Nobody','ບໍ່ມີ'],
   cOFF:['OFF','OFF'], cAL:['Annual leave','ລາພັກປະຈຳປີ'], cSL:['Sick leave','ລາປ່ວຍ'], cUPL:['Unpaid leave','ລາບໍ່ຮັບເງິນເດືອນ'], cPH:['Public holiday','ວັນພັກ'],
   grp0:['Supervisors','ຫົວໜ້າ'], grp1:['Attendants','ພະນັກງານ'], grp2:['Others','ອື່ນໆ'], grp3:['EGM Technicians','ຊ່າງເຕັກນິກ EGM'],
   rosterWarn:['Approved, but the roster was not updated: ','ອະນຸມັດແລ້ວ, ແຕ່ບໍ່ໄດ້ບັນທຶກໃນຕາຕະລາງວຽກ: '],
+  balTitle:['My leave balance','ວັນລາຄົງເຫຼືອຂອງຂ້ອຍ'], balLeft:['left','ຍັງເຫຼືອ'], balOf:['of','ຈາກ'], balUsed:['used','ໃຊ້ແລ້ວ'], balPend:['waiting','ລໍຖ້າ'],
+  balYear:['Leave year','ປີການລາ'], balWarn:['More than your balance','ເກີນວັນລາທີ່ເຫຼືອ'],
   onLeaveDay:['On leave','ລາພັກ'], nobodyDay:['Nobody on leave this day.','ບໍ່ມີຜູ້ລາພັກມື້ນີ້.']
 };
 const ERR_LO = {
@@ -410,7 +412,7 @@ function renderLogin(msg = ''){
     $('#go').disabled = true; $('#err').textContent = '';
     try{
       const r = await api('login', { id, pin, device: deviceId() });
-      me = { id: r.id, pin, name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [] };
+      me = { id: r.id, pin, name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [], balance: r.balance || null };
       store.set('hrlta_user', JSON.stringify(me));
       show('home');
     }catch(e){ $('#err').textContent = e.message; $('#go').disabled = false; }
@@ -436,7 +438,7 @@ function renderHome(){
         <button class="out" data-t="OUT">${t('checkOut')}<small>${t('endShift')}</small></button>
       </div>
       <div class="last">${last ? `${t('last')}: <b>${t('w' + last.type)}</b> ${esc(fmtDay(last.date))} ${t('at')} ${esc(last.time)}` : t('noneMonth')}</div>
-      <button class="linkbtn" id="leaveBtn"><div><b>${t('leaveBtn')}${(me.leaves || []).some(l => l.status === 'PENDING') ? ` <span class="pill PENDING">${t('PENDING')}</span>` : ''}</b><span>${t('leaveSub')}</span></div><i>›</i></button>
+      <button class="linkbtn" id="leaveBtn"><div><b>${t('leaveBtn')}${(me.leaves || []).some(l => l.status === 'PENDING') ? ` <span class="pill PENDING">${t('PENDING')}</span>` : ''}</b><span>${balLine() || t('leaveSub')}</span></div><i>›</i></button>
       <button class="linkbtn" id="rosterBtn"><div><b>📅 ${t('rosterBtn')}</b><span>${t('rosterSub')}</span></div><i>›</i></button>
       ${me.role === 'SUPERVISOR' ? `<button class="linkbtn sup" id="supBtn"><div><b>${t('supBtn')}</b><span>${t('supSub')}</span></div><i>›</i></button>` : ''}
       ${me.role === 'ADMIN' ? `<button class="linkbtn sup" id="supBtn"><div><b>${t('adminBtn')}</b><span>${t('adminSub')}</span></div><i>›</i></button>` : ''}
@@ -502,7 +504,7 @@ function renderForgot(){
 async function refresh(){
   try{
     const r = await api('login', staffCred());
-    Object.assign(me, { name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [] });
+    Object.assign(me, { name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [], balance: r.balance || null });
     store.set('hrlta_user', JSON.stringify(me)); if (view === 'home') renderHome();
   }catch(e){
     if (/PIN|locked|active|ລະຫັດ|ລັອກ/i.test(e.message)) { store.del('hrlta_user'); renderLogin(e.message); }
@@ -844,6 +846,7 @@ function renderLeave(){
     ${topbar(`<button id="backBtn">‹ ${t('back')}</button>`)}
     <main>
       <div class="card">
+        ${balCard()}
         <div class="who">${t('leaveTitle')}</div>
         <label>${t('leaveType')}</label>
         <div class="seg v">${LTYPES.map(k => `<label><input type="radio" name="lType" value="${k}"><span>${t('l' + k)}</span></label>`).join('')}</div>
@@ -877,7 +880,8 @@ function renderLeave(){
   $('#backBtn').onclick = () => show('home');
   const upd = () => {
     const n = sel.length, ty = radio('lType');
-    $('#lDays').textContent = n ? `${t('picked')}: ${n} ${t('daysN')}` : t('pickNone');
+    const bi = me.balance && me.balance.items.find(x => x.type === ty);
+    $('#lDays').innerHTML = (n ? `${t('picked')}: ${n} ${t('daysN')}` : t('pickNone')) + (bi && n > bi.left - bi.pending ? ` <b style="color:var(--bad)">· ${t('balWarn')} (${bi.left - bi.pending})</b>` : '');
     $('#pkChips').innerHTML = sel.map(x => `<span>${esc(fmtDay(x))}</span>`).join('');
     $('#certBox').style.display = (ty === 'SL' && n >= SICK_CERT_DAYS) ? '' : 'none';
   };
@@ -924,21 +928,46 @@ function renderLeave(){
     try{
       if (!sel.length) throw new Error(t('pickErr'));
       const r = await api('leave', { ...staffCred(), type: radio('lType'), dates: sel, reason: $('#lReason').value, cert });
-      me.leaves = r.leaves; if (r.teamLeaves) me.teamLeaves = r.teamLeaves; store.set('hrlta_user', JSON.stringify(me));
+      me.leaves = r.leaves; if (r.teamLeaves) me.teamLeaves = r.teamLeaves; if (r.balance !== undefined) me.balance = r.balance; store.set('hrlta_user', JSON.stringify(me));
       renderLeave(); const m = document.createElement('div'); m.className = 'okmsg'; m.textContent = t('leaveSent'); $('#lErr').after(m);
     }catch(e){ $('#lErr').textContent = e.message; b.disabled = false; }
   };
   document.querySelectorAll('[data-lcancel]').forEach(b => b.onclick = async () => {
     if (!confirm(t('cancelLQ'))) return; b.disabled = true;
-    try{ const r = await api('leaveCancel', { ...staffCred(), leaveId: b.dataset.lcancel }); me.leaves = r.leaves; if (r.teamLeaves) me.teamLeaves = r.teamLeaves; store.set('hrlta_user', JSON.stringify(me)); renderLeave(); }
+    try{ const r = await api('leaveCancel', { ...staffCred(), leaveId: b.dataset.lcancel }); me.leaves = r.leaves; if (r.teamLeaves) me.teamLeaves = r.teamLeaves; if (r.balance !== undefined) me.balance = r.balance; store.set('hrlta_user', JSON.stringify(me)); renderLeave(); }
     catch(e){ alert(e.message); b.disabled = false; }
   });
+}
+
+/* ---- leave balance (from the admin's Leave Balance tab) ---- */
+function balLine(){
+  const b = me.balance; if (!b || !b.items.length) return '';
+  return b.items.map(x => `${x.type} ${x.left}/${x.total}`).join(' · ') + ' ' + t('balLeft');
+}
+function balCard(){
+  const b = me.balance; if (!b || !b.items.length) return '';
+  return `<div style="margin:-4px 0 14px">
+    <div style="font-weight:700;margin-bottom:6px">${t('balTitle')}</div>
+    <div style="display:grid;grid-template-columns:repeat(${b.items.length},1fr);gap:8px">${b.items.map(x => `
+      <div class="lt-${x.type}" style="border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;border-top:4px solid var(--c)">
+        <div class="muted" style="font-weight:700">${t('l' + x.type)}</div>
+        <div style="font-size:26px;font-weight:800;color:${x.left <= 0 ? 'var(--bad)' : 'var(--ink)'}">${x.left}</div>
+        <div class="muted">${t('balLeft')} ${t('balOf')} ${x.total}</div>
+        <div class="muted" style="font-size:12px">${t('balUsed')} ${x.used}${x.pending ? ` · ${t('balPend')} ${x.pending}` : ''}</div>
+      </div>`).join('')}</div>
+    <div class="muted" style="margin-top:6px;font-size:12px">${t('balYear')}: ${esc(fmtDay(b.from))} – ${esc(fmtDay(b.to))}</div>
+  </div>`;
 }
 
 /* ======================= ROSTER ======================= */
 const shiftOf = c => { c = String(c || '').toUpperCase(); if (c === '9' || c === '8') return 'M'; if (c === '5' || c === '4') return 'E'; if (c === '1' || c === '12' || c === '0') return 'N'; if (['OFF','AL','SL','UPL','PH'].includes(c)) return c; return c ? 'X' : ''; };
 const shiftLbl = k => ({ M: t('shM'), E: t('shE'), N: t('shN') })[k] || t('c' + k) || k;
 let ro = { off: 0, day: '', data: null };
+/* which 26th–25th period a date is in, counted from today's period (0 = this one) */
+function periodOffset(ymd){
+  const key = s => { let y = +s.slice(0, 4), m = +s.slice(5, 7); if (+s.slice(8, 10) >= 26) m++; return y * 12 + m; };
+  return key(ymd) - key(today());
+}
 async function renderRoster(off){
   if (off !== undefined && off !== ro.off) { ro.off = off; ro.data = null; ro.day = ''; }
   const head = topbar(`<button id="backBtn">‹ ${t('back')}</button>`);
@@ -954,7 +983,7 @@ async function renderRoster(off){
     app.innerHTML = head + `<main><div class="card"><div class="who">${t('rosterTitle')}</div>${nav}<div class="muted" style="margin-top:10px">${t('rosterNone')}</div></div></main>`;
   } else {
     const mine = d.rows.find(r => r.name === d.me);
-    if (!ro.day) ro.day = d.days.includes(today()) ? today() : d.days[0];
+    if (!ro.day || !d.days.includes(ro.day)) ro.day = d.days.includes(today()) ? today() : d.days[0];
     const wk = LANG === 'lo' ? ['ຈ','ອ','ພ','ພຫ','ສ','ສ','ອາ'] : ['Mo','Tu','We','Th','Fr','Sa','Su'];
     const off0 = (new Date(d.days[0] + 'T12:00:00').getDay() + 6) % 7;
     let cells = wk.map(w => `<div class="lvh">${w}</div>`).join('') + '<div class="rc empty"></div>'.repeat(off0);
@@ -978,11 +1007,20 @@ async function renderRoster(off){
         <div class="muted" style="margin-top:6px">${t('rosterTap')}</div>
       </div>
       <div class="card">
+        <div class="row" style="margin-bottom:8px"><div><label style="margin-top:0">${t('pickDay')}</label><input type="date" id="rDate" value="${esc(ro.day)}"></div></div>
+        <div class="err" id="rErr" style="min-height:0"></div>
         <h3>${esc(fmtDay(ro.day))} · ${t('onShift')}</h3>
         ${['M','E','N'].map(shiftBox).join('')}
         ${away.length ? `<div class="rshift"><h4>${t('offLeave')}</h4><div class="chips">${away.map(x => `<span class="chip">${esc(x.r.name)} <span class="ltag sc-${x.s}" style="background:var(--c)">${esc(x.r.codes[k])}</span></span>`).join(' ')}</div></div>` : ''}
       </div></main>`;
     app.querySelectorAll('[data-rday]').forEach(b => b.onclick = () => { ro.day = b.dataset.rday; renderRoster(); });
+    $('#rDate').onchange = () => {
+      const v = $('#rDate').value; if (!v) return;
+      if (d.days.includes(v)) { ro.day = v; return renderRoster(); }
+      const off = periodOffset(v);
+      if (off < -1 || off > 1) { $('#rErr').textContent = t('pickDayErr'); return; }
+      ro.day = v; ro.data = null; ro.off = off; renderRoster();
+    };
   }
   bindLang(() => renderRoster());
   $('#backBtn').onclick = () => show('home');
