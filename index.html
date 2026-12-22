@@ -253,7 +253,7 @@ const TXT = {
   scanQr:['Scan the QR code at the entrance','ສະແກນ QR ທີ່ປະຕູທາງເຂົ້າ'],
   selfie:['Selfie — look at the camera','ຖ່າຍເຊວຟີ — ເບິ່ງກ້ອງ'],
   sending:['Sending…','ກຳລັງສົ່ງ…'], notSaved:['Not saved','ບໍ່ສຳເລັດ'],
-  cancel:['Cancel','ຍົກເລີກ'], done:['Done','ສຳເລັດ'], close:['Close','ປິດ'], wait:['Please wait','ກະລຸນາລໍຖ້າ'],
+  cancel:['Cancel','ຍົກເລີກ'], save:['Save','ບັນທຶກ'], done:['Done','ສຳເລັດ'], close:['Close','ປິດ'], wait:['Please wait','ກະລຸນາລໍຖ້າ'],
   noCam:['Camera not available','ບໍ່ສາມາດໃຊ້ກ້ອງໄດ້'],
   gettingLoc:['Checking your location…','ກຳລັງກວດສອບສະຖານທີ່…'],
   locOff:['Location is off. Turn on location (GPS) and try again.','ສະຖານທີ່ (GPS) ປິດຢູ່. ກະລຸນາເປີດ GPS ແລ້ວລອງໃໝ່.'],
@@ -316,7 +316,7 @@ const TXT = {
   pushBlocked:['Notifications are blocked. Allow them for this site in your phone settings.','ການແຈ້ງເຕືອນຖືກບລັອກ. ກະລຸນາອະນຸຍາດໃນການຕັ້ງຄ່າໂທລະສັບ.'],
   pushIos:['iPhone: tap Share ⬆ → "Add to Home Screen", open HR LTA from the Home Screen, then turn on notifications.','iPhone: ແຕະ Share ⬆ → "Add to Home Screen", ເປີດ HR LTA ຈາກໜ້າຈໍຫຼັກ, ແລ້ວເປີດການແຈ້ງເຕືອນ.'],
   msgs:['Messages from HR','ຂໍ້ຄວາມຈາກ HR'], newTag:['New','ໃໝ່'],
-  ntTitle:['Send message to staff','ສົ່ງຂໍ້ຄວາມຫາພະນັກງານ'], ntSub:['Message all staff or chosen staff','ສົ່ງຫາພະນັກງານທັງໝົດ ຫຼື ເລືອກບາງຄົນ'], cmts:['comments','ຄຳເຫັນ'], cmtPh:['Write a comment…','ຂຽນຄຳເຫັນ…'], cmtSend:['Send','ສົ່ງ'], ntHead:['Title','ຫົວຂໍ້'], ntMsg:['Message','ຂໍ້ຄວາມ'],
+  ntTitle:['Send message to staff','ສົ່ງຂໍ້ຄວາມຫາພະນັກງານ'], ntSub:['Message all staff or chosen staff','ສົ່ງຫາພະນັກງານທັງໝົດ ຫຼື ເລືອກບາງຄົນ'], cmts:['comments','ຄຳເຫັນ'], cmtPh:['Write a comment…','ຂຽນຄຳເຫັນ…'], cmtSend:['Send','ສົ່ງ'], edit:['Edit','ແກ້ໄຂ'], del:['Delete','ລຶບ'], edited:['edited','ແກ້ໄຂແລ້ວ'], delNtQ:['Delete this message and its comments?','ລຶບຂໍ້ຄວາມນີ້ ແລະ ຄຳເຫັນທັງໝົດບໍ?'], delCmtQ:['Delete this comment?','ລຶບຄຳເຫັນນີ້ບໍ?'], editNoPush:['Saving a change does not send a new phone pop-up.','ການແກ້ໄຂ ຈະບໍ່ສົ່ງແຈ້ງເຕືອນໃໝ່ໄປໂທລະສັບ.'], ntHead:['Title','ຫົວຂໍ້'], ntMsg:['Message','ຂໍ້ຄວາມ'],
   ntAll:['All staff','ພະນັກງານທັງໝົດ'], ntPick:['Choose staff','ເລືອກພະນັກງານ'], ntSend:['Send to phones','ສົ່ງໄປໂທລະສັບ'],
   ntSent:['Sent','ສົ່ງແລ້ວ'], ntRecent:['Sent messages','ຂໍ້ຄວາມທີ່ສົ່ງແລ້ວ'], ntSure:['Send this message now?','ສົ່ງຂໍ້ຄວາມນີ້ດຽວນີ້ບໍ?'],
   onLeaveDay:['On leave','ລາພັກ'], nobodyDay:['Nobody on leave this day.','ບໍ່ມີຜູ້ລາພັກມື້ນີ້.']
@@ -350,7 +350,7 @@ const ERR_LO = {
   'Too many days in one request (max 31).':'ຈຳນວນມື້ຫຼາຍເກີນ (ສູງສຸດ 31 ມື້).',
   'You already have a leave request for these dates.':'ທ່ານມີຄຳຂໍລາພັກໃນວັນທີເຫຼົ່ານີ້ແລ້ວ.',
   'Sick leave of 3 days or more needs a medical certificate. Attach a photo of it.':'ລາປ່ວຍ 3 ມື້ຂຶ້ນໄປ ຕ້ອງມີໃບຢັ້ງຢືນແພດ. ກະລຸນາແນບຮູບ.',
-  'Write the message.':'ກະລຸນາຂຽນຂໍ້ຄວາມ.', 'Write a comment.':'ກະລຸນາຂຽນຄຳເຫັນ.', 'Message not found.':'ບໍ່ພົບຂໍ້ຄວາມ.', 'Choose who gets it.':'ກະລຸນາເລືອກຜູ້ຮັບ.',
+  'Write the message.':'ກະລຸນາຂຽນຂໍ້ຄວາມ.', 'Write a comment.':'ກະລຸນາຂຽນຄຳເຫັນ.', 'Message not found.':'ບໍ່ພົບຂໍ້ຄວາມ.', 'Comment not found.':'ບໍ່ພົບຄຳເຫັນ.', 'You can only delete your own comment.':'ລຶບໄດ້ສະເພາະຄຳເຫັນຂອງທ່ານ.', 'Only the sender or admin can change this message.':'ສະເພາະຜູ້ສົ່ງ ຫຼື ແອດມິນ ທີ່ແກ້ໄຂໄດ້.', 'Only the sender or admin can delete this message.':'ສະເພາະຜູ້ສົ່ງ ຫຼື ແອດມິນ ທີ່ລຶບໄດ້.', 'Choose who gets it.':'ກະລຸນາເລືອກຜູ້ຮັບ.',
   'Already decided - you cannot cancel it.':'ມີການຕັດສິນແລ້ວ - ບໍ່ສາມາດຍົກເລີກໄດ້.', 'Request not found.':'ບໍ່ພົບຄຳຂໍ.'
 };
 let LANG = (() => { try{ return localStorage.getItem('hrlta_lang') || 'lo' }catch(e){ return 'lo' } })();
@@ -1026,28 +1026,63 @@ async function askPush(){
   renderHome();
 }
 function seenNotices(){ try{ return JSON.parse(store.get('hrlta_seen') || '[]') }catch(e){ return [] } }
+let ntEdit = '';
+function canChangeNt(n){ return me.role === 'ADMIN' || (n.byId ? n.byId === me.id : n.by === me.name); }
 function noticesCard(){
   const list = (me.notices || []).slice(0, 5); if (!list.length) return '';
   const seen = seenNotices();
-  return `<div class="card" style="margin-bottom:14px"><h3>📢 ${t('msgs')}</h3>${list.map(n => `
+  const sb = 'border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;color:var(--ink)';
+  return `<div class="card" style="margin-bottom:14px"><h3>📢 ${t('msgs')}</h3>${list.map(n => {
+    const mine = canChangeNt(n);
+    const body = ntEdit === n.id
+      ? `<input data-edh="${esc(n.id)}" maxlength="80" value="${esc(n.title)}" placeholder="${t('ntHead')}" style="margin-top:6px;font-size:15px;padding:9px 10px">
+         <textarea data-edm="${esc(n.id)}" maxlength="1000" style="margin-top:6px;font-size:15px;min-height:90px">${esc(n.message)}</textarea>
+         <div style="display:flex;gap:6px;margin-top:6px"><button class="btn" data-edsave="${esc(n.id)}" style="margin:0;padding:9px;font-size:15px">💾 ${t('save')}</button><button class="btn ghost" data-edcancel="1" style="margin:0;padding:9px;font-size:15px">${t('cancel')}</button></div>
+         <div class="muted" style="font-size:12px;margin-top:4px">${t('editNoPush')}</div>`
+      : `<div style="white-space:pre-wrap;margin-top:4px">${esc(n.message)}</div>`;
+    return `
     <div class="lvitem" style="border-left:4px solid var(--gold)"><div class="h"><b>${esc(n.title || 'HR LTA')}</b>${seen.includes(n.id) ? '' : `<span class="pill PENDING">${t('newTag')}</span>`}</div>
-    <div style="white-space:pre-wrap;margin-top:4px">${esc(n.message)}</div><div class="d">${esc(n.sent)} · ${esc(n.by)}</div>
+    ${body}<div class="d">${esc(n.sent)} · ${esc(n.by)}${n.edited ? ` · <i>${t('edited')}</i>` : ''}</div>
+    ${mine && ntEdit !== n.id ? `<div style="display:flex;gap:6px;margin-top:6px"><button data-ned="${esc(n.id)}" style="${sb}">✏️ ${t('edit')}</button><button data-ndel="${esc(n.id)}" style="${sb};color:var(--bad)">🗑 ${t('del')}</button></div>` : ''}
+    <div class="err" data-nterr="${esc(n.id)}" style="min-height:0"></div>
     <div style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px">
       ${(n.comments || []).length ? `<div class="muted" style="font-size:12px;margin-bottom:4px">💬 ${n.comments.length} ${t('cmts')}</div>` : ''}
-      ${(n.comments || []).map(c => `<div style="background:#F3F5F8;border-radius:10px;padding:6px 10px;margin-bottom:4px;font-size:14px"><b>${esc(c.name)}</b> <span class="muted" style="font-size:11px">${esc(c.time)}</span><div style="white-space:pre-wrap">${esc(c.text)}</div></div>`).join('')}
+      ${(n.comments || []).map(c => `<div style="background:#F3F5F8;border-radius:10px;padding:6px 10px;margin-bottom:4px;font-size:14px"><div style="display:flex;justify-content:space-between;gap:6px"><span><b>${esc(c.name)}</b> <span class="muted" style="font-size:11px">${esc(c.time)}</span></span>${(c.staffId === me.id || me.role === 'ADMIN') && c.id ? `<button data-cdel="${esc(c.id)}" data-cn="${esc(n.id)}" title="${t('del')}" style="border:0;background:none;padding:0 2px;font-size:14px;color:var(--bad)">🗑</button>` : ''}</div><div style="white-space:pre-wrap">${esc(c.text)}</div></div>`).join('')}
       <div style="display:flex;gap:6px;margin-top:6px"><input data-cmtin="${esc(n.id)}" placeholder="${t('cmtPh')}" maxlength="500" style="font-size:15px;padding:9px 10px"><button class="btn" data-cmt="${esc(n.id)}" style="width:auto;margin:0;padding:9px 14px;font-size:15px">${t('cmtSend')}</button></div>
       <div class="err" data-cmterr="${esc(n.id)}" style="min-height:0"></div>
-    </div></div>`).join('')}</div>`;
+    </div></div>`; }).join('')}</div>`;
 }
 function bindComments(){
+  const done = r => { me.notices = r.notices; store.set('hrlta_user', JSON.stringify(me)); renderHome(); };
+  const nerr = (id, e) => { const x = document.querySelector(`[data-nterr="${id}"]`); if (x) x.textContent = e.message; };
   document.querySelectorAll('[data-cmt]').forEach(b => b.onclick = async () => {
     const id = b.dataset.cmt, inp = document.querySelector(`[data-cmtin="${id}"]`), err = document.querySelector(`[data-cmterr="${id}"]`);
     const text = inp.value.trim(); if (!text) return;
     b.disabled = true; err.textContent = '';
-    try{ const r = await api('comment', { ...staffCred(), noticeId: id, text }); me.notices = r.notices; store.set('hrlta_user', JSON.stringify(me)); renderHome(); }
+    try{ done(await api('comment', { ...staffCred(), noticeId: id, text })); }
     catch(e){ err.textContent = e.message; b.disabled = false; }
   });
   document.querySelectorAll('[data-cmtin]').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') document.querySelector(`[data-cmt="${i.dataset.cmtin}"]`).click(); });
+  document.querySelectorAll('[data-ned]').forEach(b => b.onclick = () => { ntEdit = b.dataset.ned; renderHome(); });
+  document.querySelectorAll('[data-edcancel]').forEach(b => b.onclick = () => { ntEdit = ''; renderHome(); });
+  document.querySelectorAll('[data-edsave]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.edsave;
+    const title = document.querySelector(`[data-edh="${id}"]`).value.trim(), message = document.querySelector(`[data-edm="${id}"]`).value.trim();
+    if (!message) return nerr(id, new Error(tErr('Write the message.')));
+    b.disabled = true;
+    try{ const r = await api('noticeEdit', { ...staffCred(), noticeId: id, title, message }); ntEdit = ''; done(r); }
+    catch(e){ nerr(id, e); b.disabled = false; }
+  });
+  document.querySelectorAll('[data-ndel]').forEach(b => b.onclick = async () => {
+    if (!confirm(t('delNtQ'))) return; b.disabled = true;
+    try{ done(await api('noticeDelete', { ...staffCred(), noticeId: b.dataset.ndel })); }
+    catch(e){ nerr(b.dataset.ndel, e); b.disabled = false; }
+  });
+  document.querySelectorAll('[data-cdel]').forEach(b => b.onclick = async () => {
+    if (!confirm(t('delCmtQ'))) return; b.disabled = true;
+    try{ done(await api('commentDelete', { ...staffCred(), commentId: b.dataset.cdel })); }
+    catch(e){ const x = document.querySelector(`[data-cmterr="${b.dataset.cn}"]`); if (x) x.textContent = e.message; b.disabled = false; }
+  });
 }
 async function renderCompose(){
   const head = topbar(`<button id="backBtn">‹ ${t('back')}</button>`);
@@ -1372,7 +1407,7 @@ route();
      ${santa}</svg>`;
   document.body.insertBefore(bg, document.body.firstChild);
   // ---- falling snow
-  const g=cv.getContext('2d'); let W=0,H=0,flakes=[],raf=0,last=0;
+  const g=cv.getContext && cv.getContext('2d'); if(!g){cv.remove();return;} let W=0,H=0,flakes=[],raf=0,last=0;
   function size(){const r=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);}
   function mk(y){const z=Math.random();return {x:Math.random()*W,y:y==null?Math.random()*H:y,r:1.2+z*3.2,v:18+z*42,a:Math.random()*6.28,w:.4+Math.random()*1.2,o:.6+z*.4,star:Math.random()<.25};}
   function fill(){const n=Math.round(Math.min(80,Math.max(35,W*H/8000)));flakes=[];for(let i=0;i<n;i++)flakes.push(mk());}
