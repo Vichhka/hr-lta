@@ -158,9 +158,20 @@
   @media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.hide-sm{display:none}.scan{flex-wrap:wrap}.scan .acts{width:100%;padding-left:0}.scan .acts button{flex:1}}
 @media print{body{background:#fff!important}.kiosk,.kiosk *{color:#000!important}.noprint{display:none!important}}
 
-  /* ---- Christmas season (1 Dec - 6 Jan): snow + lights ---- */
+  /* ---- Christmas season (1 Dec - 6 Jan): night scene + snow + lights ---- */
   #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-  body.xmas{background:linear-gradient(180deg,#E3EEF9 0,#F3F5F8 320px) fixed}
+  #xbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+    background:radial-gradient(circle at 82% 13%,rgba(255,244,200,.35) 0,rgba(255,244,200,0) 140px),linear-gradient(180deg,#081631 0,#11295A 45%,#1E4680 100%)}
+  #xbg svg{position:absolute;display:block}
+  #xbg .stars{inset:0;width:100%;height:100%}
+  #xbg .stars circle{animation:tw 3s ease-in-out infinite}
+  @keyframes tw{50%{opacity:.25}}
+  #xbg .moon{right:6%;top:6%;width:110px;height:110px}
+  #xbg .sleigh{top:9%;left:-260px;width:240px;height:80px;animation:fly 26s linear infinite}
+  @keyframes fly{0%{transform:translate(0,0)}50%{transform:translate(calc(50vw + 130px),-18px)}100%{transform:translate(calc(100vw + 520px),6px)}}
+  #xbg .ground{left:0;bottom:0;width:100%;height:40vh}
+  body.xmas{background:#081631}
+  body.xmas>*:not(#xbg):not(#snow):not(.ov):not(.big-img){position:relative;z-index:1}
   body.xmas .top{position:relative}
   body.xmas .top::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:14px;pointer-events:none;z-index:6;
     background:radial-gradient(circle at 10px 6px,#FF4D4D 3.5px,transparent 4.5px) 0 0/80px 14px repeat-x,
@@ -170,8 +181,11 @@
     animation:twinkle 1.6s steps(2) infinite}
   @keyframes twinkle{50%{filter:brightness(1.6) saturate(1.3);opacity:.75}}
   body.xmas .brand .t::after{content:' \1F384';font-size:16px}
-  #snowBtn{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:7;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.85);font-size:16px;line-height:1;padding:0;opacity:.75}
-  @media (prefers-reduced-motion:reduce){body.xmas .top::after{animation:none}}
+  body.xmas main{color:#EAF2FF}
+  body.xmas main .card,body.xmas main .refcard,body.xmas main .stat{color:var(--ink);box-shadow:0 6px 22px rgba(0,0,0,.28)}
+  body.xmas main .linkbtn{box-shadow:0 6px 22px rgba(0,0,0,.25)}
+  body.xmas main{padding-bottom:34vh}
+  body.xmas main .last,body.xmas main>.muted,body.xmas main>p,body.xmas main>h2,body.xmas main>h3{color:#fff;background:rgba(8,22,49,.62);border-radius:12px;padding:8px 12px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 </style>
 </head>
 <body>
@@ -1318,21 +1332,50 @@ route();
 </script>
 <canvas id="snow" aria-hidden="true"></canvas>
 <script>
-/* Christmas snow: shows 1 Dec - 6 Jan. Tap the snowflake button (bottom left) to stop / start it. */
+/* Christmas: night scene + snow, always on from 1 Dec to 6 Jan. */
 (function(){
   const now=new Date(), m=now.getMonth(), d=now.getDate();
-  const season=(m===11) || (m===0 && d<=6);
   const cv=document.getElementById('snow');
-  if(!season){cv.remove();return;}
+  if(!((m===11) || (m===0 && d<=6))){cv.remove();return;}
   document.body.classList.add('xmas');
-  let on=true; try{on=localStorage.getItem('hrlta_snow')!=='off';}catch(e){}
-  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on=false;
-  const btn=document.createElement('button'); btn.id='snowBtn'; btn.type='button'; btn.title='Snow on / off';
-  document.body.appendChild(btn);
+  // ---- background scene (drawn, no image files needed)
+  let st=''; for(let i=0;i<70;i++){const x=Math.random()*100,y=Math.random()*55,r=(Math.random()*1.1+.4).toFixed(2);st+=`<circle cx="${x.toFixed(1)}%" cy="${y.toFixed(1)}%" r="${r}" fill="#fff" style="animation-delay:${(Math.random()*3).toFixed(2)}s"/>`;}
+  const tree=(x,y,s,orn)=>{let o=`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-8" width="12" height="18" fill="#5B3A1E"/>`+
+    `<polygon points="0,-120 -38,-60 38,-60" fill="#1F7A43"/><polygon points="0,-95 -48,-30 48,-30" fill="#1B6E3C"/><polygon points="0,-65 -58,-4 58,-4" fill="#17643A"/>`;
+    if(orn){const c=['#FF4D4D','#FFD34D','#4DB6FF','#FF8FD8','#fff'];[[-14,-70],[16,-52],[-26,-40],[6,-30],[30,-18],[-36,-12],[-4,-12],[20,-80],[-8,-92]].forEach((p,i)=>{o+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.2" fill="${c[i%5]}"/>`;});
+      o+=`<polygon points="0,-136 4,-126 15,-126 6,-119 9,-108 0,-115 -9,-108 -6,-119 -15,-126 -4,-126" fill="#FFD34D"/>`;}
+    return o+'</g>';};
+  const gift=(x,y,w,h,c,rb)=>`<g transform="translate(${x} ${y})"><rect x="0" y="${-h}" width="${w}" height="${h}" rx="2" fill="${c}"/><rect x="${w/2-3}" y="${-h}" width="6" height="${h}" fill="${rb}"/><rect x="0" y="${-h*0.62}" width="${w}" height="5" fill="${rb}"/><path d="M${w/2} ${-h} c-10 -12 -16 -2 0 0 c10 -12 16 -2 0 0" fill="none" stroke="${rb}" stroke-width="3"/></g>`;
+  const santa=`<g transform="translate(395 362) scale(.95)">
+     <ellipse cx="0" cy="-30" rx="30" ry="34" fill="#D7262E"/><rect x="-30" y="-36" width="60" height="9" fill="#2B1A12"/><rect x="-7" y="-38" width="14" height="13" rx="2" fill="#FFD34D"/>
+     <circle cx="0" cy="-78" r="20" fill="#F6C9A8"/>
+     <path d="M-20 -78 q20 46 40 0 q-4 14 -20 14 q-16 0 -20 -14z" fill="#fff"/><ellipse cx="0" cy="-70" rx="9" ry="4" fill="#fff"/>
+     <circle cx="-7" cy="-83" r="2.2" fill="#2B1A12"/><circle cx="7" cy="-83" r="2.2" fill="#2B1A12"/><circle cx="0" cy="-77" r="3.2" fill="#E98B7B"/>
+     <path d="M-22 -92 q22 -40 42 -6 q10 8 18 26" fill="#D7262E"/><rect x="-24" y="-98" width="46" height="10" rx="5" fill="#fff"/><circle cx="40" cy="-70" r="7" fill="#fff"/>
+     <ellipse cx="-34" cy="-34" rx="9" ry="9" fill="#fff"/><ellipse cx="34" cy="-34" rx="9" ry="9" fill="#fff"/>
+     <rect x="-24" y="0" width="16" height="10" rx="4" fill="#2B1A12"/><rect x="8" y="0" width="16" height="10" rx="4" fill="#2B1A12"/></g>`;
+  const deer=x=>`<g transform="translate(${x} 0)"><ellipse cx="0" cy="40" rx="17" ry="8"/><path d="M14 36 l10 -12 l6 2 l-8 14z"/><path d="M24 24 l-2 -10 m2 10 l6 -9 m-6 -1 l-5 -5 m8 4 l4 -6" stroke="#0B1530" stroke-width="2" fill="none"/><path d="M-12 44 l-6 12 m10 -11 l-2 12 m14 -12 l4 11 m6 -13 l8 9" stroke="#0B1530" stroke-width="3"/></g>`;
+  const bg=document.createElement('div'); bg.id='xbg'; bg.setAttribute('aria-hidden','true');
+  bg.innerHTML=`<svg class="stars">${st}</svg>
+   <svg class="moon" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="#FFF4C8"/><circle cx="38" cy="44" r="7" fill="#F1E3A8"/><circle cx="66" cy="70" r="10" fill="#F1E3A8"/><circle cx="70" cy="36" r="5" fill="#F1E3A8"/></svg>
+   <svg class="sleigh" viewBox="0 0 240 80" fill="#0B1530">${deer(150)}${deer(195)}
+     <path d="M120 44 L150 40" stroke="#0B1530" stroke-width="2"/>
+     <path d="M30 30 h70 q14 0 14 14 v6 h-84z"/><path d="M22 60 h92 q10 0 14 -8" stroke="#0B1530" stroke-width="3" fill="none"/><path d="M40 50 v10 m50 -10 v10" stroke="#0B1530" stroke-width="3"/>
+     <circle cx="62" cy="20" r="8"/><path d="M54 24 h16 v8 h-16z"/><path d="M56 13 q8 -12 16 2z"/><rect x="34" y="18" width="16" height="14" rx="2"/></svg>
+   <svg class="ground" viewBox="0 0 500 420" preserveAspectRatio="xMidYMax slice">
+     <path d="M0 230 Q90 160 190 215 T370 195 T500 205 V420 H0z" fill="#C9DCF2"/>
+     ${tree(40,262,.8,false)}${tree(100,250,1,false)}${tree(410,242,1,false)}${tree(470,258,.75,false)}
+     <path d="M0 300 Q110 245 220 292 T420 280 T500 290 V420 H0z" fill="#EAF3FD"/>
+     ${tree(215,334,1.7,true)}
+     ${gift(128,350,38,32,'#D7262E','#FFD34D')}${gift(166,352,28,22,'#2E86DE','#fff')}${gift(270,350,40,28,'#1E9E5A','#FF4D4D')}${gift(310,352,24,20,'#FFD34D','#D7262E')}
+     <path d="M0 352 Q130 322 260 354 T500 347 V420 H0z" fill="#fff"/>
+     ${santa}</svg>`;
+  document.body.insertBefore(bg, document.body.firstChild);
+  // ---- falling snow
   const g=cv.getContext('2d'); let W=0,H=0,flakes=[],raf=0,last=0;
   function size(){const r=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);}
   function mk(y){const z=Math.random();return {x:Math.random()*W,y:y==null?Math.random()*H:y,r:1.2+z*3.2,v:18+z*42,a:Math.random()*6.28,w:.4+Math.random()*1.2,o:.6+z*.4,star:Math.random()<.25};}
-  function fill(){const n=Math.round(Math.min(70,Math.max(30,W*H/9000)));flakes=[];for(let i=0;i<n;i++)flakes.push(mk());}
+  function fill(){const n=Math.round(Math.min(80,Math.max(35,W*H/8000)));flakes=[];for(let i=0;i<n;i++)flakes.push(mk());}
   function draw(t){
     const dt=Math.min(.05,(t-(last||t))/1000); last=t;
     g.clearRect(0,0,W,H);
@@ -1342,8 +1385,8 @@ route();
       if(f.y>H+6){Object.assign(f,mk(-6));}
       if(f.x<-6)f.x=W+6; else if(f.x>W+6)f.x=-6;
       g.globalAlpha=f.o;
-      if(f.star){ // six-arm snowflake
-        g.strokeStyle='#A9CDF0'; g.lineWidth=1.4; g.lineCap='round'; const L=f.r*2.2;
+      if(f.star){
+        g.strokeStyle='#CFE4FA'; g.lineWidth=1.4; g.lineCap='round'; const L=f.r*2.2;
         g.beginPath(); for(let k=0;k<6;k++){const an=f.a*.3+k*1.0472, cx=Math.cos(an), sy=Math.sin(an);
           g.moveTo(f.x,f.y); g.lineTo(f.x+cx*L,f.y+sy*L);
           const bx=f.x+cx*L*.6, by=f.y+sy*L*.6, b1=an+.6, b2=an-.6;
@@ -1354,13 +1397,10 @@ route();
     }
     g.globalAlpha=1; raf=requestAnimationFrame(draw);
   }
-  function start(){if(raf)return;cv.style.display='';last=0;raf=requestAnimationFrame(draw);}
-  function stop(){cancelAnimationFrame(raf);raf=0;g.clearRect(0,0,W,H);cv.style.display='none';}
-  function paint(){btn.textContent=on?'\u2744\uFE0F':'\u2603\uFE0F'; on?start():stop();}
-  btn.onclick=()=>{on=!on; try{localStorage.setItem('hrlta_snow',on?'on':'off');}catch(e){} paint();};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(on)start();});
+  function start(){if(raf)return;last=0;raf=requestAnimationFrame(draw);}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else start();});
   addEventListener('resize',()=>{size();fill();});
-  size(); fill(); paint();
+  size(); fill(); start();
 })();
 </script>
 </body>
