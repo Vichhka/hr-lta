@@ -310,7 +310,7 @@ const TXT = {
   grp0:['Supervisors','ຫົວໜ້າ'], grp1:['Attendants','ພະນັກງານ'], grp2:['Others','ອື່ນໆ'], grp3:['EGM Technicians','ຊ່າງເຕັກນິກ EGM'],
   rosterWarn:['Approved, but the roster was not updated: ','ອະນຸມັດແລ້ວ, ແຕ່ບໍ່ໄດ້ບັນທຶກໃນຕາຕະລາງວຽກ: '],
   balTitle:['My leave balance','ວັນລາຄົງເຫຼືອຂອງຂ້ອຍ'], balLeft:['left','ຍັງເຫຼືອ'], balOf:['of','ຈາກ'], balUsed:['used','ໃຊ້ແລ້ວ'], balPend:['waiting','ລໍຖ້າ'],
-  balYear:['Leave year','ປີການລາ'], balWarn:['More than your balance','ເກີນວັນລາທີ່ເຫຼືອ'],
+  balYear:['Leave year','ປີການລາ'], phBy:['PH by holiday','PH ຕາມວັນພັກ'], phFrom:['PH from which holiday?','PH ຈາກວັນພັກໃດ?'], phFromL:['from','ຈາກ'], phUseBy:['use by','ໃຊ້ໄດ້ຮອດ'], phNotYet:['from','ເລີ່ມ'], phPick:['Choose the holiday','ເລືອກວັນພັກ'], phAuto:['Auto (oldest first)','ອັດຕະໂນມັດ (ເກົ່າກ່ອນ)'], phWomen:['women','ແມ່ຍິງ'], balWarn:['More than your balance','ເກີນວັນລາທີ່ເຫຼືອ'],
   pushTitle:['Phone notifications','ການແຈ້ງເຕືອນໃນໂທລະສັບ'], pushOn:['Turn on notifications','ເປີດການແຈ້ງເຕືອນ'],
   pushSub:['Get messages from HR on your phone','ຮັບຂໍ້ຄວາມຈາກ HR ໃນໂທລະສັບຂອງທ່ານ'], pushDone:['Notifications are on ✓','ເປີດການແຈ້ງເຕືອນແລ້ວ ✓'],
   pushBlocked:['Notifications are blocked. Allow them for this site in your phone settings.','ການແຈ້ງເຕືອນຖືກບລັອກ. ກະລຸນາອະນຸຍາດໃນການຕັ້ງຄ່າໂທລະສັບ.'],
@@ -322,6 +322,7 @@ const TXT = {
   onLeaveDay:['On leave','ລາພັກ'], nobodyDay:['Nobody on leave this day.','ບໍ່ມີຜູ້ລາພັກມື້ນີ້.']
 };
 const ERR_LO = {
+  'Choose which holiday this PH is from.':'ກະລຸນາເລືອກວ່າ PH ນີ້ມາຈາກວັນພັກໃດ.', 'Holiday not found.':'ບໍ່ພົບວັນພັກ.',
   'Location is off. Turn on location (GPS) and allow it for this app.':'ສະຖານທີ່ (GPS) ປິດຢູ່. ກະລຸນາເປີດ GPS ແລະ ອະນຸຍາດໃຫ້ແອັບນີ້.',
   'Wrong staff ID or PIN.':'ລະຫັດພະນັກງານ ຫຼື PIN ບໍ່ຖືກຕ້ອງ.',
   'Your account is locked to another phone. Ask HR to reset it.':'ບັນຊີຂອງທ່ານຖືກລັອກໄວ້ກັບໂທລະສັບເຄື່ອງອື່ນ. ກະລຸນາແຈ້ງ HR.',
@@ -859,6 +860,7 @@ const LAO_HOL = {
   '2027-04-14':['Lao New Year (Pi Mai)','ບຸນປີໃໝ່ລາວ'], '2027-04-15':['Lao New Year (Pi Mai)','ບຸນປີໃໝ່ລາວ'], '2027-04-16':['Lao New Year (Pi Mai)','ບຸນປີໃໝ່ລາວ'],
   '2027-05-01':['International Labour Day','ວັນກຳມະກອນສາກົນ'],
   '2027-07-20':['Lao Women\'s Union Day','ວັນສະຫະພັນແມ່ຍິງລາວ'],
+  '2027-10-15':['Boun Ok Phansa (date to check)','ບຸນອອກພັນສາ'],
   '2027-12-02':['Lao National Day','ວັນຊາດ ສປປ ລາວ']
 };
 const holList = month => Object.keys(LAO_HOL).filter(d => d.startsWith(month)).sort()
@@ -890,6 +892,7 @@ function renderLeave(){
   const minD = addDays(d0, -7), maxD = addDays(d0, 90);
   let sel = [], pm = d0.slice(0, 7), anchor = '';
   const mine = me.leaves || [];
+  const phOpts = (me.balance && me.balance.ph || []).filter(h => h.open);
   app.innerHTML = `
     ${topbar(`<button id="backBtn">‹ ${t('back')}</button>`)}
     <main>
@@ -898,6 +901,7 @@ function renderLeave(){
         <div class="who">${t('leaveTitle')}</div>
         <label>${t('leaveType')}</label>
         <div class="seg v">${LTYPES.map(k => `<label><input type="radio" name="lType" value="${k}"><span>${t('l' + k)}</span></label>`).join('')}</div>
+        <div id="phBox" style="display:none"><label>${t('phFrom')}</label><select id="lPhFrom"><option value="">${t('phPick')}</option>${phOpts.map(h => `<option value="${esc(h.key)}">${esc(phName(h))} (${esc(phDates(h))}) · ${h.left - h.pending} ${t('balLeft')}</option>`).join('')}</select></div>
         <label>${t('pickDays')}</label>
         <div class="seg"><label><input type="radio" name="pMode" value="one" checked><span>${t('modeOne')}</span></label><label><input type="radio" name="pMode" value="range"><span>${t('modeRange')}</span></label></div>
         <div class="pkm"><button id="pkPrev">‹</button><b id="pkTitle"></b><button id="pkNext">›</button></div>
@@ -919,7 +923,7 @@ function renderLeave(){
         <h3>${t('myLeaves')}</h3>
         ${mine.map(l => `<div class="lvitem lt-${esc(l.type)}">
           <div class="h"><b>${esc(rangeTxt(l))}</b><span class="pill ${esc(l.status)}">${t(l.status)}</span></div>
-          <div class="d"><span class="ltag">${t('l' + l.type)}</span> · ${l.days} ${t('daysN')}${l.reason ? ' · ' + esc(l.reason) : ''}${l.by ? ' · ' + t('by') + ' ' + esc(l.by) : ''}</div>
+          <div class="d"><span class="ltag">${t('l' + l.type)}</span>${l.phFrom ? ' ' + t('phFromL') + ' <b>' + esc(l.phFrom) + '</b>' : ''} · ${l.days} ${t('daysN')}${l.reason ? ' · ' + esc(l.reason) : ''}${l.by ? ' · ' + t('by') + ' ' + esc(l.by) : ''}</div>
           ${l.status === 'PENDING' ? `<div class="acts"><button class="n" data-lcancel="${esc(l.id)}">${t('cancelL')}</button></div>` : ''}
         </div>`).join('') || `<div class="muted">${t('nothing')}</div>`}
       </div>
@@ -928,7 +932,9 @@ function renderLeave(){
   $('#backBtn').onclick = () => show('home');
   const upd = () => {
     const n = sel.length, ty = radio('lType');
-    const bi = me.balance && me.balance.items.find(x => x.type === ty);
+    let bi = me.balance && me.balance.items.find(x => x.type === ty);
+    $('#phBox').style.display = ty === 'PH' && phOpts.length ? '' : 'none';
+    if (ty === 'PH' && phOpts.length && $('#lPhFrom').value) bi = phOpts.find(h => h.key === $('#lPhFrom').value);
     $('#lDays').innerHTML = (n ? `${t('picked')}: ${n} ${t('daysN')}` : t('pickNone')) + (bi && n > bi.left - bi.pending ? ` <b style="color:var(--bad)">· ${t('balWarn')} (${bi.left - bi.pending})</b>` : '');
     $('#pkChips').innerHTML = sel.map(x => `<span>${esc(fmtDay(x))}</span>`).join('');
     $('#certBox').style.display = (ty === 'SL' && n >= SICK_CERT_DAYS) ? '' : 'none';
@@ -964,6 +970,7 @@ function renderLeave(){
   $('#pkPrev').onclick = () => { pm = addDays(pm + '-01', -1).slice(0, 7); drawCal(); };
   $('#pkNext').onclick = () => { pm = addDays(pm + '-01', 32).slice(0, 7); drawCal(); };
   document.querySelectorAll('input[name=lType]').forEach(i => i.onchange = upd);
+  $('#lPhFrom').onchange = upd;
   document.querySelectorAll('input[name=pMode]').forEach(i => i.onchange = () => { anchor = ''; });
   drawCal(); upd();
   $('#certBtn').onclick = () => $('#lCert').click();
@@ -975,7 +982,8 @@ function renderLeave(){
     const b = $('#lSend'); b.disabled = true; $('#lErr').textContent = '';
     try{
       if (!sel.length) throw new Error(t('pickErr'));
-      const r = await api('leave', { ...staffCred(), type: radio('lType'), dates: sel, reason: $('#lReason').value, cert });
+      if (radio('lType') === 'PH' && phOpts.length && !$('#lPhFrom').value) throw new Error(t('phPick'));
+      const r = await api('leave', { ...staffCred(), type: radio('lType'), dates: sel, reason: $('#lReason').value, cert, phFrom: radio('lType') === 'PH' ? $('#lPhFrom').value : '' });
       me.leaves = r.leaves; if (r.teamLeaves) me.teamLeaves = r.teamLeaves; if (r.balance !== undefined) me.balance = r.balance; store.set('hrlta_user', JSON.stringify(me));
       renderLeave(); const m = document.createElement('div'); m.className = 'okmsg'; m.textContent = t('leaveSent'); $('#lErr').after(m);
     }catch(e){ $('#lErr').textContent = e.message; b.disabled = false; }
@@ -1150,7 +1158,20 @@ function balCard(){
         <div class="muted">${t('balLeft')} ${t('balOf')} ${x.total}</div>
         <div class="muted" style="font-size:12px">${t('balUsed')} ${x.used}${x.pending ? ` · ${t('balPend')} ${x.pending}` : ''}</div>
       </div>`).join('')}</div>
+    ${phListHtml(b)}
     <div class="muted" style="margin-top:6px;font-size:12px">${t('balYear')}: ${esc(fmtDay(b.from))} – ${esc(fmtDay(b.to))}</div>
+  </div>`;
+}
+const phName = h => LANG === 'lo' ? (h.lo || h.name) : h.name;
+const phDates = h => h.from === h.to ? fmtDay(h.from) : fmtDay(h.from) + ' – ' + fmtDay(h.to);
+function phListHtml(b){
+  if (!b || !b.ph || !b.ph.length) return '';
+  return `<div class="lt-PH" style="margin-top:10px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:8px 10px">
+    <div style="font-weight:700;margin-bottom:4px">${t('phBy')}</div>
+    ${b.ph.map(h => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px dashed var(--line);${h.open ? '' : 'opacity:.55'}">
+      <div><b>${esc(phName(h))}</b>${h.women ? ` <small>(${t('phWomen')})</small>` : ''}<div class="muted" style="font-size:12px">${esc(phDates(h))} · ${h.open ? t('phUseBy') + ' ' + esc(fmtDay(h.useBy)) : t('phNotYet') + ' ' + esc(fmtDay(h.from.slice(0, 7) + '-01'))}</div></div>
+      <div style="text-align:right;white-space:nowrap"><b style="font-size:18px;color:${h.open && h.left <= 0 ? 'var(--bad)' : 'var(--ink)'}">${h.left}</b>/${h.days}<div class="muted" style="font-size:11px">${t('balUsed')} ${h.used}${h.pending ? ` · ${t('balPend')} ${h.pending}` : ''}</div></div>
+    </div>`).join('')}
   </div>`;
 }
 
@@ -1231,7 +1252,7 @@ function leavesOn(day){
 function leaveItemHtml(l, withActs){
   return `<div class="lvitem lt-${esc(l.type)}">
     <div class="h"><b>${esc(l.name)} <span class="muted">${esc(l.staffId)}</span></b><span class="pill ${esc(l.status)}">${t(l.status)}</span></div>
-    <div class="d">${esc(rangeTxt(l))} · ${l.days} ${t('daysN')}${l.reason ? ' · “' + esc(l.reason) + '”' : ''}${l.by ? ' · ' + t('by') + ' ' + esc(l.by) : ''}</div>
+    <div class="d">${esc(rangeTxt(l))} · ${l.days} ${t('daysN')}${l.phFrom ? ' · PH ' + t('phFromL') + ' <b>' + esc(l.phFrom) + '</b>' : ''}${l.reason ? ' · “' + esc(l.reason) + '”' : ''}${l.by ? ' · ' + t('by') + ' ' + esc(l.by) : ''}</div>
     ${l.cert ? `<div class="acts"><button data-lcert="${esc(l.cert)}">📄 ${t('certView')}</button></div>` : ''}
     ${withActs && l.status === 'PENDING' ? `<div class="acts"><button class="y" data-ldec="APPROVED" data-lid="${esc(l.id)}">${t('approve')}</button><button class="n" data-ldec="REJECTED" data-lid="${esc(l.id)}">${t('reject')}</button></div>` : ''}
     ${withActs && (l.status === 'PENDING' || l.status === 'APPROVED') ? `<div class="acts"><button data-ledit="${esc(l.id)}">✏️ ${t('lvEdit')}</button><button data-lrem="${esc(l.id)}" style="color:var(--bad)">🗑 ${t('lvRemove')}</button></div>` : ''}
@@ -1252,6 +1273,7 @@ function lvFormHtml(){
     <b>${f.mode === 'add' ? '➕ ' + t('lvAddBtn') : '✏️ ' + t('lvEdit') + ' · ' + esc(f.name)}</b>
     ${f.mode === 'add' ? `<label>${t('lvFor')}</label><select id="lfWho">${staff.map(x => `<option value="${esc(x.id)}" ${x.id === f.forId ? 'selected' : ''}>${esc(x.name)} (${esc(x.id)})</option>`).join('')}</select>` : ''}
     <label>${t('lvType')}</label><select id="lfType">${LTYPES.map(k => `<option value="${k}" ${k === f.type ? 'selected' : ''}>${t('l' + k)}</option>`).join('')}</select>
+    ${f.type === 'PH' && (rv.data.holidays || []).length ? `<label>${t('phFrom')}</label><select id="lfPh"><option value="">${t('phAuto')}</option>${rv.data.holidays.filter(h => h.useBy >= today()).map(h => `<option value="${esc(h.key)}" ${h.key === f.phFrom ? 'selected' : ''}>${esc(phName(h))} (${esc(phDates(h))})${h.women ? ' · ' + t('phWomen') : ''}</option>`).join('')}</select>` : ''}
     <label>${t('lvDays')}</label>
     <div style="display:flex;gap:6px;align-items:center"><input type="date" id="lfFrom" style="font-size:15px;padding:9px"><input type="date" id="lfTo" style="font-size:15px;padding:9px"><button class="btn ghost" id="lfAddD" style="width:auto;margin:0;padding:9px 14px">+</button></div>
     <div class="pkchips" id="lfChips">${f.dates.map(d => `<span>${esc(fmtDay(d))} <button data-lfdel="${d}" style="border:0;background:none;color:var(--bad);padding:0 2px">✕</button></span>`).join('')}</div>
@@ -1262,8 +1284,9 @@ function lvFormHtml(){
 }
 function bindLvForm(){
   if (!lvf) return;
-  const sync = () => { if ($('#lfWho')) lvf.forId = $('#lfWho').value; lvf.type = $('#lfType').value; lvf.reason = $('#lfReason').value; };
-  ['#lfWho', '#lfType', '#lfReason'].forEach(id => { const x = $(id); if (x) x.onchange = sync; });
+  const sync = () => { if ($('#lfWho')) lvf.forId = $('#lfWho').value; lvf.type = $('#lfType').value; lvf.reason = $('#lfReason').value; if ($('#lfPh')) lvf.phFrom = $('#lfPh').value; };
+  ['#lfWho', '#lfReason', '#lfPh'].forEach(id => { const x = $(id); if (x) x.onchange = sync; });
+  $('#lfType').onchange = () => { sync(); renderLeaveCard(); };
   $('#lfAddD').onclick = () => { sync(); const add = lvExpand($('#lfFrom').value, $('#lfTo').value); lvf.dates = Array.from(new Set(lvf.dates.concat(add))).sort(); renderLeaveCard(); };
   document.querySelectorAll('[data-lfdel]').forEach(b => b.onclick = () => { sync(); lvf.dates = lvf.dates.filter(d => d !== b.dataset.lfdel); renderLeaveCard(); });
   $('#lfCancel').onclick = () => { lvf = null; renderLeaveCard(); };
@@ -1273,8 +1296,8 @@ function bindLvForm(){
     $('#lfSave').disabled = true;
     try{
       const r = lvf.mode === 'add'
-        ? await api('leaveAdd', { ...rvCred(), forId: lvf.forId, type: lvf.type, dates: lvf.dates, reason: lvf.reason })
-        : await api('leaveEdit', { ...rvCred(), leaveId: lvf.id, type: lvf.type, dates: lvf.dates, reason: lvf.reason });
+        ? await api('leaveAdd', { ...rvCred(), forId: lvf.forId, type: lvf.type, dates: lvf.dates, reason: lvf.reason, phFrom: lvf.type === 'PH' ? (lvf.phFrom || '') : '' })
+        : await api('leaveEdit', { ...rvCred(), leaveId: lvf.id, type: lvf.type, dates: lvf.dates, reason: lvf.reason, phFrom: lvf.type === 'PH' ? (lvf.phFrom || '') : '' });
       if (r.rosterError) alert(t('rosterWarn') + r.rosterError);
       lvf = null; reviewOpen(rv.mode, rv.date);
     }catch(e){ $('#lfErr').textContent = e.message; $('#lfSave').disabled = false; }
@@ -1312,7 +1335,7 @@ function renderLeaveCard(){
   box.querySelectorAll('[data-ltype]').forEach(b => b.onclick = () => { lv.type = b.dataset.ltype; renderLeaveCard(); });
   bindLvForm();
   if ($('#lvAddBtn')) $('#lvAddBtn').onclick = () => { const st = rv.data.staff || []; lvf = { mode: 'add', forId: st[0] ? st[0].id : '', type: 'AL', dates: [], reason: '' }; renderLeaveCard(); };
-  box.querySelectorAll('[data-ledit]').forEach(b => b.onclick = () => { const l = all.find(x => x.id === b.dataset.ledit); if (!l) return; lvf = { mode: 'edit', id: l.id, name: l.name, type: l.type, dates: (l.dates || []).slice(), reason: cleanReason(l.reason) }; renderLeaveCard(); box.scrollIntoView({ behavior: 'smooth' }); });
+  box.querySelectorAll('[data-ledit]').forEach(b => b.onclick = () => { const l = all.find(x => x.id === b.dataset.ledit); if (!l) return; lvf = { mode: 'edit', id: l.id, name: l.name, type: l.type, dates: (l.dates || []).slice(), reason: cleanReason(l.reason), phFrom: '' }; renderLeaveCard(); box.scrollIntoView({ behavior: 'smooth' }); });
   box.querySelectorAll('[data-lrem]').forEach(b => b.onclick = async () => {
     if (!confirm(t('lvRemoveQ'))) return; b.disabled = true;
     try{ await api('leaveRemove', { ...rvCred(), leaveId: b.dataset.lrem }); reviewOpen(rv.mode, rv.date); }
