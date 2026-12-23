@@ -298,7 +298,7 @@ const TXT = {
   whoLeave:['Who is on leave this month','ຜູ້ທີ່ລາພັກເດືອນນີ້'],
   leaveSend:['Send to admin','ສົ່ງໃຫ້ແອດມິນ'], leaveSent:['Request sent. Waiting for admin.','ສົ່ງຄຳຂໍແລ້ວ. ລໍຖ້າແອດມິນອະນຸມັດ.'],
   myLeaves:['My leave requests','ຄຳຂໍລາພັກຂອງຂ້ອຍ'], cancelL:['Cancel request','ຍົກເລີກຄຳຂໍ'], cancelLQ:['Cancel this leave request?','ຍົກເລີກຄຳຂໍລາພັກນີ້ບໍ?'], CANCELLED:['Cancelled','ຍົກເລີກແລ້ວ'],
-  leaveAdm:['Leave requests','ຄຳຂໍລາພັກ'], allT:['All','ທັງໝົດ'], noLeave:['No leave requests.','ບໍ່ມີຄຳຂໍລາພັກ.'],
+  leaveAdm:['Leave requests','ຄຳຂໍລາພັກ'], lvAddBtn:['Add leave for staff','ເພີ່ມການລາໃຫ້ພະນັກງານ'], lvFor:['Staff','ພະນັກງານ'], lvType:['Leave type','ປະເພດການລາ'], lvDays:['Days (pick a day, or From + To, then +)','ມື້ (ເລືອກມື້ ຫຼື ຈາກ + ເຖິງ ແລ້ວກົດ +)'], lvDaysHint:['Only working days — OFF days stay OFF in the roster.','ສະເພາະມື້ເຮັດວຽກ — ມື້ OFF ຍັງເປັນ OFF ໃນຕາຕະລາງ.'], lvReason:['Reason / note','ເຫດຜົນ / ໝາຍເຫດ'], lvEdit:['Change','ແກ້ໄຂ'], lvRemove:['Remove','ລຶບອອກ'], lvRemoveQ:['Remove this leave? The roster days go back to the shift.','ລຶບການລານີ້ບໍ? ມື້ໃນຕາຕະລາງຈະກັບຄືນເປັນກະວຽກ.'], lvNoDays:['Add at least one day.','ກະລຸນາເພີ່ມຢ່າງໜ້ອຍ 1 ມື້.'], lvSaved:['Saved. The roster is updated.','ບັນທຶກແລ້ວ. ຕາຕະລາງອັບເດດແລ້ວ.'], allT:['All','ທັງໝົດ'], noLeave:['No leave requests.','ບໍ່ມີຄຳຂໍລາພັກ.'],
   certView:['View medical certificate','ເບິ່ງໃບຢັ້ງຢືນແພດ'], dlLeave:['Download leave CSV (this month)','ດາວໂຫຼດ CSV ລາພັກ (ເດືອນນີ້)'],
   legendL:['Filled dot = approved, hollow dot = waiting. Tap a day to see who is on leave.','ວົງເຕັມ = ອະນຸມັດແລ້ວ, ວົງວ່າງ = ລໍຖ້າ. ແຕະວັນທີເພື່ອເບິ່ງຜູ້ລາພັກ.'],
   rosterBtn:['My roster','ຕາຕະລາງວຽກຂອງຂ້ອຍ'], rosterSub:['My shifts and who works with me','ກະຂອງຂ້ອຍ ແລະ ໃຜເຮັດວຽກນຳ'],
@@ -350,7 +350,7 @@ const ERR_LO = {
   'Too many days in one request (max 31).':'ຈຳນວນມື້ຫຼາຍເກີນ (ສູງສຸດ 31 ມື້).',
   'You already have a leave request for these dates.':'ທ່ານມີຄຳຂໍລາພັກໃນວັນທີເຫຼົ່ານີ້ແລ້ວ.',
   'Sick leave of 3 days or more needs a medical certificate. Attach a photo of it.':'ລາປ່ວຍ 3 ມື້ຂຶ້ນໄປ ຕ້ອງມີໃບຢັ້ງຢືນແພດ. ກະລຸນາແນບຮູບ.',
-  'Write the message.':'ກະລຸນາຂຽນຂໍ້ຄວາມ.', 'Write a comment.':'ກະລຸນາຂຽນຄຳເຫັນ.', 'Message not found.':'ບໍ່ພົບຂໍ້ຄວາມ.', 'Comment not found.':'ບໍ່ພົບຄຳເຫັນ.', 'You can only delete your own comment.':'ລຶບໄດ້ສະເພາະຄຳເຫັນຂອງທ່ານ.', 'Only the sender or admin can change this message.':'ສະເພາະຜູ້ສົ່ງ ຫຼື ແອດມິນ ທີ່ແກ້ໄຂໄດ້.', 'Only the sender or admin can delete this message.':'ສະເພາະຜູ້ສົ່ງ ຫຼື ແອດມິນ ທີ່ລຶບໄດ້.', 'Choose who gets it.':'ກະລຸນາເລືອກຜູ້ຮັບ.',
+  'Write the message.':'ກະລຸນາຂຽນຂໍ້ຄວາມ.', 'Write a comment.':'ກະລຸນາຂຽນຄຳເຫັນ.', 'Message not found.':'ບໍ່ພົບຂໍ້ຄວາມ.', 'This person already has leave on one of these days.':'ພະນັກງານຄົນນີ້ມີການລາໃນມື້ນີ້ແລ້ວ.', 'Only waiting or approved leave can be changed.':'ແກ້ໄຂໄດ້ສະເພາະການລາທີ່ລໍຖ້າ ຫຼື ອະນຸມັດແລ້ວ.', 'Already removed.':'ລຶບອອກແລ້ວ.', 'Choose the dates.':'ກະລຸນາເລືອກມື້.', 'Comment not found.':'ບໍ່ພົບຄຳເຫັນ.', 'You can only delete your own comment.':'ລຶບໄດ້ສະເພາະຄຳເຫັນຂອງທ່ານ.', 'Only the sender or admin can change this message.':'ສະເພາະຜູ້ສົ່ງ ຫຼື ແອດມິນ ທີ່ແກ້ໄຂໄດ້.', 'Only the sender or admin can delete this message.':'ສະເພາະຜູ້ສົ່ງ ຫຼື ແອດມິນ ທີ່ລຶບໄດ້.', 'Choose who gets it.':'ກະລຸນາເລືອກຜູ້ຮັບ.',
   'Already decided - you cannot cancel it.':'ມີການຕັດສິນແລ້ວ - ບໍ່ສາມາດຍົກເລີກໄດ້.', 'Request not found.':'ບໍ່ພົບຄຳຂໍ.'
 };
 let LANG = (() => { try{ return localStorage.getItem('hrlta_lang') || 'lo' }catch(e){ return 'lo' } })();
@@ -1234,8 +1234,53 @@ function leaveItemHtml(l, withActs){
     <div class="d">${esc(rangeTxt(l))} · ${l.days} ${t('daysN')}${l.reason ? ' · “' + esc(l.reason) + '”' : ''}${l.by ? ' · ' + t('by') + ' ' + esc(l.by) : ''}</div>
     ${l.cert ? `<div class="acts"><button data-lcert="${esc(l.cert)}">📄 ${t('certView')}</button></div>` : ''}
     ${withActs && l.status === 'PENDING' ? `<div class="acts"><button class="y" data-ldec="APPROVED" data-lid="${esc(l.id)}">${t('approve')}</button><button class="n" data-ldec="REJECTED" data-lid="${esc(l.id)}">${t('reject')}</button></div>` : ''}
+    ${withActs && (l.status === 'PENDING' || l.status === 'APPROVED') ? `<div class="acts"><button data-ledit="${esc(l.id)}">✏️ ${t('lvEdit')}</button><button data-lrem="${esc(l.id)}" style="color:var(--bad)">🗑 ${t('lvRemove')}</button></div>` : ''}
   </div>`;
 }
+/* admin: add / change leave for a staff member */
+let lvf = null;
+function lvExpand(a, b){
+  if (!a) return [];
+  if (!b || b < a) return [a];
+  const out = []; let d = new Date(a + 'T12:00:00');
+  while (out.length < 40){ const s = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if (s > b) break; out.push(s); d.setDate(d.getDate() + 1); }
+  return out;
+}
+function lvFormHtml(){
+  const f = lvf, staff = (rv.data.staff || []);
+  return `<div class="lvitem" style="border:2px solid var(--navy);margin-top:8px">
+    <b>${f.mode === 'add' ? '➕ ' + t('lvAddBtn') : '✏️ ' + t('lvEdit') + ' · ' + esc(f.name)}</b>
+    ${f.mode === 'add' ? `<label>${t('lvFor')}</label><select id="lfWho">${staff.map(x => `<option value="${esc(x.id)}" ${x.id === f.forId ? 'selected' : ''}>${esc(x.name)} (${esc(x.id)})</option>`).join('')}</select>` : ''}
+    <label>${t('lvType')}</label><select id="lfType">${LTYPES.map(k => `<option value="${k}" ${k === f.type ? 'selected' : ''}>${t('l' + k)}</option>`).join('')}</select>
+    <label>${t('lvDays')}</label>
+    <div style="display:flex;gap:6px;align-items:center"><input type="date" id="lfFrom" style="font-size:15px;padding:9px"><input type="date" id="lfTo" style="font-size:15px;padding:9px"><button class="btn ghost" id="lfAddD" style="width:auto;margin:0;padding:9px 14px">+</button></div>
+    <div class="pkchips" id="lfChips">${f.dates.map(d => `<span>${esc(fmtDay(d))} <button data-lfdel="${d}" style="border:0;background:none;color:var(--bad);padding:0 2px">✕</button></span>`).join('')}</div>
+    <div class="muted" style="font-size:12px;margin-top:4px">${t('lvDaysHint')}</div>
+    <label>${t('lvReason')}</label><input id="lfReason" maxlength="300" value="${esc(f.reason || '')}">
+    <div style="display:flex;gap:6px;margin-top:10px"><button class="btn" id="lfSave" style="margin:0">💾 ${t('save')}</button><button class="btn ghost" id="lfCancel" style="margin:0">${t('cancel')}</button></div>
+    <div class="err" id="lfErr"></div></div>`;
+}
+function bindLvForm(){
+  if (!lvf) return;
+  const sync = () => { if ($('#lfWho')) lvf.forId = $('#lfWho').value; lvf.type = $('#lfType').value; lvf.reason = $('#lfReason').value; };
+  ['#lfWho', '#lfType', '#lfReason'].forEach(id => { const x = $(id); if (x) x.onchange = sync; });
+  $('#lfAddD').onclick = () => { sync(); const add = lvExpand($('#lfFrom').value, $('#lfTo').value); lvf.dates = Array.from(new Set(lvf.dates.concat(add))).sort(); renderLeaveCard(); };
+  document.querySelectorAll('[data-lfdel]').forEach(b => b.onclick = () => { sync(); lvf.dates = lvf.dates.filter(d => d !== b.dataset.lfdel); renderLeaveCard(); });
+  $('#lfCancel').onclick = () => { lvf = null; renderLeaveCard(); };
+  $('#lfSave').onclick = async () => {
+    sync();
+    if (!lvf.dates.length) { $('#lfErr').textContent = t('lvNoDays'); return; }
+    $('#lfSave').disabled = true;
+    try{
+      const r = lvf.mode === 'add'
+        ? await api('leaveAdd', { ...rvCred(), forId: lvf.forId, type: lvf.type, dates: lvf.dates, reason: lvf.reason })
+        : await api('leaveEdit', { ...rvCred(), leaveId: lvf.id, type: lvf.type, dates: lvf.dates, reason: lvf.reason });
+      if (r.rosterError) alert(t('rosterWarn') + r.rosterError);
+      lvf = null; reviewOpen(rv.mode, rv.date);
+    }catch(e){ $('#lfErr').textContent = e.message; $('#lfSave').disabled = false; }
+  };
+}
+function cleanReason(s){ return String(s || '').replace(/\s*·\s*(entered|changed|removed) by .*$/, ''); }
 function renderLeaveCard(){
   const box = $('#lvCard'); if (!box) return;
   const all = (rv.data.leaves || []).filter(l => l.status !== 'CANCELLED');
@@ -1254,6 +1299,7 @@ function renderLeaveCard(){
   const monthName = new Date(y, m - 1, 1).toLocaleDateString(LANG === 'lo' ? 'lo-LA' : 'en-GB', { month: 'long', year: 'numeric' });
   box.innerHTML = `
     <h3>${t('leaveAdm')} ${pend ? `<span class="badge">${pend}</span>` : ''}</h3>
+    ${lvf ? lvFormHtml() : `<button class="btn ghost" id="lvAddBtn" style="margin:0 0 10px">➕ ${t('lvAddBtn')}</button>`}
     <div class="chips"><button class="chip ${lv.type === 'ALL' ? 'on' : ''}" data-ltype="ALL">${t('allT')}</button>${LTYPES.map(k => `<button class="chip lt-${k} ${lv.type === k ? 'on' : ''}" data-ltype="${k}"><span class="cd"></span>${t('l' + k)}</button>`).join('')}</div>
     <div class="lvmonth"><button data-lmon="-1">‹</button><b>${esc(monthName)}</b><button data-lmon="1">›</button></div>
     <div class="lvcal">${cells}</div>
@@ -1264,6 +1310,14 @@ function renderLeaveCard(){
     <button class="btn ghost" id="lvCsv" style="margin-top:12px">${t('dlLeave')}</button>
     <div class="err" id="lvErr"></div>`;
   box.querySelectorAll('[data-ltype]').forEach(b => b.onclick = () => { lv.type = b.dataset.ltype; renderLeaveCard(); });
+  bindLvForm();
+  if ($('#lvAddBtn')) $('#lvAddBtn').onclick = () => { const st = rv.data.staff || []; lvf = { mode: 'add', forId: st[0] ? st[0].id : '', type: 'AL', dates: [], reason: '' }; renderLeaveCard(); };
+  box.querySelectorAll('[data-ledit]').forEach(b => b.onclick = () => { const l = all.find(x => x.id === b.dataset.ledit); if (!l) return; lvf = { mode: 'edit', id: l.id, name: l.name, type: l.type, dates: (l.dates || []).slice(), reason: cleanReason(l.reason) }; renderLeaveCard(); box.scrollIntoView({ behavior: 'smooth' }); });
+  box.querySelectorAll('[data-lrem]').forEach(b => b.onclick = async () => {
+    if (!confirm(t('lvRemoveQ'))) return; b.disabled = true;
+    try{ await api('leaveRemove', { ...rvCred(), leaveId: b.dataset.lrem }); reviewOpen(rv.mode, rv.date); }
+    catch(e){ alert(e.message); b.disabled = false; }
+  });
   box.querySelectorAll('[data-lday]').forEach(b => b.onclick = () => { lv.day = lv.day === b.dataset.lday ? '' : b.dataset.lday; renderLeaveCard(); });
   box.querySelectorAll('[data-lmon]').forEach(b => b.onclick = () => { const d = new Date(y, m - 1 + Number(b.dataset.lmon), 1); lv.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; lv.day = ''; renderLeaveCard(); });
   box.querySelectorAll('[data-ldec]').forEach(b => b.onclick = async () => {
