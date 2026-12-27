@@ -505,7 +505,6 @@ function renderHome(){
         <div class="date" id="date"></div>
       </div>
       ${pushCard()}
-      ${me.role === 'SUPERVISOR' || me.role === 'ADMIN' ? `<button class="linkbtn sup" id="msgBtn" style="margin:0 0 12px"><div><b>📢 ${t('ntTitle')}</b><span>${t('ntSub')}</span></div><i>›</i></button>` : ''}
       ${winnerBanner()}
       ${voteCard()}
       ${noticesCard()}
