@@ -338,7 +338,10 @@ const TXT = {
   vrTitle:['Vote results','ຜົນໂຫວດ'], vrSub:['Best staff vote · only you can see this','ຜົນໂຫວດພະນັກງານດີເດັ່ນ · ເຫັນສະເພາະທ່ານ'], vrVoted:['Voted','ໂຫວດແລ້ວ'], vrNotVoted:['Not voted yet','ຍັງບໍ່ໂຫວດ'],
   vrAward:['Best Attendant','ພະນັກງານດີເດັ່ນ'], vrInfo:['Supervisors · for your information, not an award','ຫົວໜ້າ · ສຳລັບຂໍ້ມູນ, ບໍ່ແມ່ນລາງວັນ'], vrAvg:['average 1–5','ສະເລ່ຍ 1–5'], vrVotes:['votes','ໂຫວດ'],
   vrNone:['No votes yet for this month.','ຍັງບໍ່ມີໂຫວດໃນເດືອນນີ້.'], vrByVoter:["Each supervisor's scores",'ຄະແນນຂອງແຕ່ລະຫົວໜ້າ'], vrMonth:['Month','ເດືອນ'], vrCsv:['⬇ Download (Excel / CSV)','⬇ ດາວໂຫຼດ (Excel / CSV)'],
-  vrStarts:['The app vote starts on','ການໂຫວດໃນແອັບເລີ່ມວັນທີ'], phBy:['PH by holiday','PH ຕາມວັນພັກ'], phFrom:['PH from which holiday?','PH ຈາກວັນພັກໃດ?'], phFromL:['from','ຈາກ'], phUseBy:['use by','ໃຊ້ໄດ້ຮອດ'], phNotYet:['from','ເລີ່ມ'], phPick:['Choose the holiday','ເລືອກວັນພັກ'], phAuto:['Auto (oldest first)','ອັດຕະໂນມັດ (ເກົ່າກ່ອນ)'], phWomen:['women','ແມ່ຍິງ'], balWarn:['More than your balance','ເກີນວັນລາທີ່ເຫຼືອ'],
+  vrStarts:['The app vote starts on','ການໂຫວດໃນແອັບເລີ່ມວັນທີ'],
+  wnTitle:['Best Attendant of the month','ພະນັກງານດີເດັ່ນປະຈຳເດືອນ'], wnCongrats:['Congratulations!','ຂໍສະແດງຄວາມຍິນດີ!'], wnYou:['Congratulations — you are the Best Attendant!','ຍິນດີນຳ! ທ່ານແມ່ນພະນັກງານດີເດັ່ນ!'],
+  wnThanks:['Thank you for your great work.','ຂອບໃຈສຳລັບການເຮັດວຽກທີ່ດີເລີດ.'], wnClose:['Close','ປິດ'], wnAnnounce:['📣 Announce the winner in the app','📣 ປະກາດຜູ້ຊະນະໃນແອັບ'],
+  wnAnnounceQ:['Show this winner to all staff in the app?','ສະແດງຜູ້ຊະນະນີ້ໃຫ້ພະນັກງານທຸກຄົນເຫັນໃນແອັບບໍ?'], wnAnnounced:['Announced in the app','ປະກາດໃນແອັບແລ້ວ'], phBy:['PH by holiday','PH ຕາມວັນພັກ'], phFrom:['PH from which holiday?','PH ຈາກວັນພັກໃດ?'], phFromL:['from','ຈາກ'], phUseBy:['use by','ໃຊ້ໄດ້ຮອດ'], phNotYet:['from','ເລີ່ມ'], phPick:['Choose the holiday','ເລືອກວັນພັກ'], phAuto:['Auto (oldest first)','ອັດຕະໂນມັດ (ເກົ່າກ່ອນ)'], phWomen:['women','ແມ່ຍິງ'], balWarn:['More than your balance','ເກີນວັນລາທີ່ເຫຼືອ'],
   pushTitle:['Phone notifications','ການແຈ້ງເຕືອນໃນໂທລະສັບ'], pushOn:['Turn on notifications','ເປີດການແຈ້ງເຕືອນ'],
   pushSub:['Get messages from HR on your phone','ຮັບຂໍ້ຄວາມຈາກ HR ໃນໂທລະສັບຂອງທ່ານ'], pushDone:['Notifications are on ✓','ເປີດການແຈ້ງເຕືອນແລ້ວ ✓'],
   pushBlocked:['Notifications are blocked. Allow them for this site in your phone settings.','ການແຈ້ງເຕືອນຖືກບລັອກ. ກະລຸນາອະນຸຍາດໃນການຕັ້ງຄ່າໂທລະສັບ.'],
@@ -503,6 +506,7 @@ function renderHome(){
       </div>
       ${pushCard()}
       ${me.role === 'SUPERVISOR' || me.role === 'ADMIN' ? `<button class="linkbtn sup" id="msgBtn" style="margin:0 0 12px"><div><b>📢 ${t('ntTitle')}</b><span>${t('ntSub')}</span></div><i>›</i></button>` : ''}
+      ${winnerBanner()}
       ${voteCard()}
       ${noticesCard()}
       <div class="punch">
@@ -529,6 +533,8 @@ function renderHome(){
   if ($('#pushBtn')) $('#pushBtn').onclick = askPush;
   if ($('#msgBtn')) $('#msgBtn').onclick = () => show('compose');
   if ($('#vtBtn')) $('#vtBtn').onclick = () => show('vote');
+  if ($('#wnBanner')) $('#wnBanner').onclick = () => winnerPopup(true);
+  winnerPopup(false);
   if ($('#vrBtn')) $('#vrBtn').onclick = () => show('voteres');
   bindComments();
   initPush(); markNoticesSeen();
@@ -583,7 +589,7 @@ function renderForgot(){
 async function refresh(){
   try{
     const r = await api('login', staffCred());
-    Object.assign(me, { name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [], balance: r.balance || null, pushAppId: r.pushAppId || '', notices: r.notices || [], vote: r.vote || null, canResults: !!r.canResults });
+    Object.assign(me, { name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [], balance: r.balance || null, pushAppId: r.pushAppId || '', notices: r.notices || [], vote: r.vote || null, canResults: !!r.canResults, winner: r.winner || null });
     store.set('hrlta_user', JSON.stringify(me)); if (view === 'home') renderHome();
   }catch(e){
     if (/PIN|locked|active|ລະຫັດ|ລັອກ/i.test(e.message)) { store.del('hrlta_user'); renderLogin(e.message); }
@@ -1185,6 +1191,36 @@ function voteCard(){
     <small style="margin-top:8px">${t('vtOpenTill')} <b style="font-size:13px">${esc(fmtDM(v.closes))}</b> · ${v.done ? t('vtDoneShort') : t('vtNotYet')}</small>
     ${v.done ? '' : `<button class="go" id="vtBtn">${saved && Object.keys(saved.scores || {}).length ? t('vtContinue') : t('vtStart')}</button>`}</div>`;
 }
+const monthName = m => { try{ return new Date(m + '-15T12:00:00').toLocaleDateString(LANG === 'lo' ? 'lo-LA' : 'en-GB', { month:'long', year:'numeric' }); }catch(e){ return m; } };
+function winnerBanner(){
+  const w = me.winner; if (!w) return '';
+  return `<button class="linkbtn" id="wnBanner" style="margin:0 0 12px;background:linear-gradient(135deg,#FFF3C4,#FFE08A);border-color:#E7B53C"><div><b>🏆 ${t('wnTitle')} · ${esc(monthName(w.month))}</b><span style="color:#6B5210">${esc(w.name)}${w.id === me.id ? ' — ' + t('wnCongrats') : ''}</span></div><i>›</i></button>`;
+}
+function winnerPopup(force){
+  const w = me.winner; if (!w) return;
+  const key = 'hrlta_winner_seen_' + me.id + '_' + w.month + '_' + w.id;
+  if (!force && store.get(key)) return;
+  if (document.getElementById('wnPop')) return;
+  const mine = w.id === me.id;
+  const d = document.createElement('div'); d.id = 'wnPop';
+  d.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(5,11,34,.72);display:flex;align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(3px)';
+  let conf = ''; const cs = ['#FFD34D','#FF4D6D','#4DD2FF','#7CFF6B','#C77DFF','#FF9F1C'];
+  for (let i = 0; i < 46; i++) conf += `<i style="position:absolute;left:${Math.random()*100}%;top:-12px;width:${6+Math.random()*6}px;height:${10+Math.random()*8}px;background:${cs[i%6]};border-radius:2px;transform:rotate(${Math.random()*360}deg);animation:wnfall ${2.2+Math.random()*2.2}s linear ${Math.random()*1.5}s infinite"></i>`;
+  d.innerHTML = `<style>@keyframes wnfall{to{transform:translateY(110vh) rotate(720deg)}}@keyframes wnpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}</style>
+    <div style="position:absolute;inset:0;overflow:hidden;pointer-events:none">${conf}</div>
+    <div style="position:relative;background:linear-gradient(160deg,#FFF8DC,#FFE08A);border:2px solid #E7B53C;border-radius:24px;padding:26px 20px;max-width:360px;width:100%;text-align:center;color:#14284B;box-shadow:0 20px 50px rgba(0,0,0,.45);animation:wnpop .45s ease-out">
+      <div style="font-size:70px;line-height:1">🏆</div>
+      <div style="font-weight:800;font-size:16px;margin-top:8px">${t('wnTitle')}</div>
+      <div style="font-size:14px;color:#6B5210">${esc(monthName(w.month))}</div>
+      <div style="font-weight:900;font-size:34px;margin:12px 0 6px">${esc(w.name)}</div>
+      <div style="font-weight:800;font-size:17px">${mine ? t('wnYou') : t('wnCongrats')} 🎉</div>
+      <div style="font-size:13px;color:#6B5210;margin-top:6px">${t('wnThanks')}</div>
+      <button id="wnClose" style="margin-top:18px;width:100%;border:0;border-radius:14px;padding:13px;font-weight:800;font-size:16px;background:#14284B;color:#fff">${t('wnClose')}</button>
+    </div>`;
+  document.body.appendChild(d);
+  const close = () => { store.set(key, '1'); d.remove(); };
+  d.querySelector('#wnClose').onclick = close;
+}
 let vt = null;
 function voteKey(m){ return 'hrlta_vote_' + me.id + '_' + m; }
 function voteLoad(m){ try{ return JSON.parse(store.get(voteKey(m)) || 'null'); }catch(e){ return null; } }
@@ -1293,6 +1329,10 @@ function renderVoteRes(){
         ${list.length ? list.map((x, i) => `<div class="vrow"><div class="rk">${vr.tab === 'A' && i < 3 ? medal[i] : i + 1}</div><div style="flex:1"><b>${esc(x.name)}</b> <small class="muted">${x.votes} ${t('vrVotes')}</small><div class="vbar"><i style="width:${Math.round(x.avg / 5 * 100)}%"></i></div></div><b>${x.avg.toFixed(2)}</b></div>`).join('')
           : `<div class="muted">${t('vrNone')}</div>`}
         ${list.length ? `<div class="muted" style="font-size:12px;margin-top:6px;text-align:center">${t('vrAvg')}</div>` : ''}
+        ${vr.tab === 'A' && list.length ? (d.announced && d.announced.id === list[0].id
+          ? `<div class="muted" style="text-align:center;margin-top:10px">✓ ${t('wnAnnounced')}: <b>${esc(d.announced.name)}</b> · ${esc(d.announced.at)}</div>`
+          : `<button class="btn" id="wnAnn" style="background:#E7B53C;color:#14284B">${t('wnAnnounce')}: ${esc(list[0].name)}</button>`) : ''}
+        <div class="err" id="wnErr"></div>
       </div>
       ${d.detail.length ? `<div class="card"><h3 style="margin-top:0">${t('vrByVoter')}</h3>${d.detail.map((v, i) => `<details style="border-top:1px solid var(--line);padding:8px 0"><summary><b>${esc(v.name)}</b> <small class="muted">${esc(v.time)}</small></summary>
         <table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:6px"><tr><th style="text-align:left">${t('vtTitle').split(' ')[0] && ''}</th>${d.questions.map((q, k) => `<th>${k + 1}</th>`).join('')}<th>Ø</th></tr>
@@ -1303,6 +1343,13 @@ function renderVoteRes(){
   $('#vtBack').onclick = () => show('home');
   $('#vrMonth').onchange = e => openVoteRes(e.target.value);
   app.querySelectorAll('.vtabs button').forEach(b => b.onclick = () => { vr.tab = b.dataset.t; renderVoteRes(); });
+  if ($('#wnAnn')) $('#wnAnn').onclick = async () => {
+    const top = d.attendants[0];
+    if (!confirm(t('wnAnnounceQ') + '\n\n🏆 ' + top.name + ' (' + monthName(d.month) + ')')) return;
+    $('#wnAnn').disabled = true;
+    try{ const r = await api('voteAnnounce', { ...staffCred(), month: d.month, staffId: top.id }); d.announced = r.winner; me.winner = r.winner; store.set('hrlta_user', JSON.stringify(me)); renderVoteRes(); }
+    catch(e){ $('#wnAnn').disabled = false; $('#wnErr').textContent = e.message; }
+  };
   if ($('#vrCsv')) $('#vrCsv').onclick = () => {
     const q = d.questions.length, rows = [['Month','Voter','Time','Group','Name'].concat(d.questions.map((x, i) => 'Q' + (i + 1) + ' ' + x[0]), ['Average'])];
     d.detail.forEach(v => v.scores.forEach(s => rows.push([d.month, v.name, v.time, s.group, s.name].concat(s.q, [s.avg]))));
