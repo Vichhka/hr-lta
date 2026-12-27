@@ -43,6 +43,19 @@
   .linkbtn{display:flex;align-items:center;justify-content:space-between;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;text-align:left;color:var(--ink)}
   .linkbtn b{display:block}.linkbtn span{font-size:13px;color:var(--mute)}.linkbtn i{font-style:normal;font-size:20px;color:var(--mute)}
   .linkbtn.sup{background:#FFF8E6;border-color:#F0D9A0}
+  .vcard{background:linear-gradient(135deg,#FFF3C4,#FFE08A);border:1px solid #E7B53C;border-radius:18px;padding:16px;margin-bottom:12px;color:#14284B}
+  .vcard .hd{display:flex;gap:12px;align-items:center}.vcard .tr{font-size:36px}.vcard b{font-size:17px}.vcard small{display:block;color:#6B5210}
+  .vcard .go{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;padding:13px;font-weight:800;font-size:16px;background:#14284B;color:#fff}
+  .vprog{height:6px;background:rgba(127,140,170,.25);border-radius:9px;margin:6px 0 12px;overflow:hidden}.vprog i{display:block;height:100%;background:#E7B53C;border-radius:9px}
+  .vq{padding:9px 0;border-top:1px dashed var(--line)}.vq .t{font-size:14px;margin-bottom:6px}
+  .vsc{display:flex;gap:6px}.vsc button{flex:1;border:1.5px solid #CFD6E4;background:#fff;border-radius:10px;padding:9px 0;font-weight:800;font-size:16px;color:#5B6475}
+  .vsc button.on{background:#E7B53C;border-color:#E7B53C;color:#fff}
+  .vnav{display:flex;gap:10px;margin-top:12px}.vnav button{border:0;border-radius:14px;padding:14px;font-weight:800;font-size:15px}
+  .vnav .pv{flex:1;background:#5B6475;color:#fff}.vnav .nx{flex:2;background:#E7B53C;color:#14284B}
+  .vrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.vrow .rk{width:28px;text-align:center;font-weight:900}
+  .vbar{height:8px;border-radius:9px;background:#EEF1F7;overflow:hidden;margin-top:5px}.vbar i{display:block;height:100%;background:linear-gradient(90deg,#E7B53C,#F6D776)}
+  .vtabs{display:flex;background:#EEF1F7;border-radius:12px;padding:4px;margin-bottom:8px}.vtabs button{flex:1;border:0;background:none;padding:8px;border-radius:9px;font-weight:700;color:#5B6475}.vtabs .on{background:#fff;color:#14284B;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .vsum{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
   .badge{display:inline-block;min-width:22px;padding:1px 7px;border-radius:20px;background:var(--bad);color:#fff;font-size:12px;font-weight:700;text-align:center;margin-left:6px}
   .last{margin-top:12px;font-size:14px;color:var(--mute);text-align:center}
   h3{margin:0 0 10px;font-size:15px}
@@ -313,7 +326,19 @@ const TXT = {
   grp0:['Supervisors','ຫົວໜ້າ'], grp1:['Attendants','ພະນັກງານ'], grp2:['Others','ອື່ນໆ'], grp3:['EGM Technicians','ຊ່າງເຕັກນິກ EGM'],
   rosterWarn:['Approved, but the roster was not updated: ','ອະນຸມັດແລ້ວ, ແຕ່ບໍ່ໄດ້ບັນທຶກໃນຕາຕະລາງວຽກ: '],
   balTitle:['My leave balance','ວັນລາຄົງເຫຼືອຂອງຂ້ອຍ'], balLeft:['left','ຍັງເຫຼືອ'], balOf:['of','ຈາກ'], balUsed:['used','ໃຊ້ແລ້ວ'], balPend:['waiting','ລໍຖ້າ'],
-  balYear:['Leave year','ປີການລາ'], phBy:['PH by holiday','PH ຕາມວັນພັກ'], phFrom:['PH from which holiday?','PH ຈາກວັນພັກໃດ?'], phFromL:['from','ຈາກ'], phUseBy:['use by','ໃຊ້ໄດ້ຮອດ'], phNotYet:['from','ເລີ່ມ'], phPick:['Choose the holiday','ເລືອກວັນພັກ'], phAuto:['Auto (oldest first)','ອັດຕະໂນມັດ (ເກົ່າກ່ອນ)'], phWomen:['women','ແມ່ຍິງ'], balWarn:['More than your balance','ເກີນວັນລາທີ່ເຫຼືອ'],
+  balYear:['Leave year','ປີການລາ'],
+  vtTitle:['Best staff vote','ໂຫວດພະນັກງານດີເດັ່ນ'], vtOpenTill:['Open until','ເປີດໂຫວດຮອດ'], vtNotYet:['you have not voted yet','ທ່ານຍັງບໍ່ໄດ້ໂຫວດ'], vtDoneShort:['you have voted ✓','ທ່ານໂຫວດແລ້ວ ✓'],
+  vtStart:['Start voting →','ເລີ່ມໂຫວດ →'], vtContinue:['Continue voting →','ໂຫວດຕໍ່ →'], vtScale:['1 = lowest · 5 = best','1 = ຕ່ຳສຸດ · 5 = ດີທີ່ສຸດ'],
+  vtA:['Attendant','ພະນັກງານ (Attendant)'], vtS:['Supervisor','ຫົວໜ້າ (Supervisor)'], vtPart1:['Part 1','ພາກທີ 1'], vtPart2:['Part 2','ພາກທີ 2'],
+  vtPrev:['‹ Back','‹ ກ່ອນໜ້າ'], vtNext:['Next','ຕໍ່ໄປ'], vtReview:['Check and send','ກວດ ແລະ ສົ່ງ'], vtSelf:["You don't score yourself",'ທ່ານຈະບໍ່ເຫັນຊື່ຂອງຕົນເອງ'],
+  vtMissing:['Score every question first.','ກະລຸນາໃຫ້ຄະແນນທຸກຄຳຖາມກ່ອນ.'], vtSend:['Send my vote','ສົ່ງໂຫວດ'], vtSendQ:['Send your vote? You can vote only once this month.','ສົ່ງໂຫວດບໍ? ໂຫວດໄດ້ຄັ້ງດຽວຕໍ່ເດືອນ.'],
+  vtCheck:['Check your scores','ກວດຄະແນນຂອງທ່ານ'], vtEdit:['tap to change','ກົດເພື່ອແກ້'], vtThanks:['Thank you for voting!','ຂອບໃຈທີ່ໂຫວດ!'], vtThanksSub:['Thank you for voting.','Thank you for voting.'],
+  vtPeople:['people','ຄົນ'], vtSentAt:['Sent','ສົ່ງເມື່ອ'], vtResultAfter:['Results are announced after','ຜົນໂຫວດຈະປະກາດຫຼັງວັນທີ'], vtOnce:['One vote per month.','ໂຫວດໄດ້ຄັ້ງດຽວຕໍ່ເດືອນ.'],
+  vtClosed:['Voting is closed.','ປິດໂຫວດແລ້ວ.'], vtAlready:['You already voted this month.','ທ່ານໂຫວດແລ້ວໃນເດືອນນີ້.'], vtHome:['Back to home','ກັບໜ້າຫຼັກ'],
+  vrTitle:['Vote results','ຜົນໂຫວດ'], vrSub:['Best staff vote · only you can see this','ຜົນໂຫວດພະນັກງານດີເດັ່ນ · ເຫັນສະເພາະທ່ານ'], vrVoted:['Voted','ໂຫວດແລ້ວ'], vrNotVoted:['Not voted yet','ຍັງບໍ່ໂຫວດ'],
+  vrAward:['Best Attendant','ພະນັກງານດີເດັ່ນ'], vrInfo:['Supervisors · for your information, not an award','ຫົວໜ້າ · ສຳລັບຂໍ້ມູນ, ບໍ່ແມ່ນລາງວັນ'], vrAvg:['average 1–5','ສະເລ່ຍ 1–5'], vrVotes:['votes','ໂຫວດ'],
+  vrNone:['No votes yet for this month.','ຍັງບໍ່ມີໂຫວດໃນເດືອນນີ້.'], vrByVoter:["Each supervisor's scores",'ຄະແນນຂອງແຕ່ລະຫົວໜ້າ'], vrMonth:['Month','ເດືອນ'], vrCsv:['⬇ Download (Excel / CSV)','⬇ ດາວໂຫຼດ (Excel / CSV)'],
+  vrStarts:['The app vote starts on','ການໂຫວດໃນແອັບເລີ່ມວັນທີ'], phBy:['PH by holiday','PH ຕາມວັນພັກ'], phFrom:['PH from which holiday?','PH ຈາກວັນພັກໃດ?'], phFromL:['from','ຈາກ'], phUseBy:['use by','ໃຊ້ໄດ້ຮອດ'], phNotYet:['from','ເລີ່ມ'], phPick:['Choose the holiday','ເລືອກວັນພັກ'], phAuto:['Auto (oldest first)','ອັດຕະໂນມັດ (ເກົ່າກ່ອນ)'], phWomen:['women','ແມ່ຍິງ'], balWarn:['More than your balance','ເກີນວັນລາທີ່ເຫຼືອ'],
   pushTitle:['Phone notifications','ການແຈ້ງເຕືອນໃນໂທລະສັບ'], pushOn:['Turn on notifications','ເປີດການແຈ້ງເຕືອນ'],
   pushSub:['Get messages from HR on your phone','ຮັບຂໍ້ຄວາມຈາກ HR ໃນໂທລະສັບຂອງທ່ານ'], pushDone:['Notifications are on ✓','ເປີດການແຈ້ງເຕືອນແລ້ວ ✓'],
   pushBlocked:['Notifications are blocked. Allow them for this site in your phone settings.','ການແຈ້ງເຕືອນຖືກບລັອກ. ກະລຸນາອະນຸຍາດໃນການຕັ້ງຄ່າໂທລະສັບ.'],
@@ -430,7 +455,7 @@ function staff(){
   if (saved) { me = saved; show('home'); refresh(); }
   else renderLogin();
 }
-function show(v){ view = v; ({ home: renderHome, forgot: renderForgot, leave: renderLeave, roster: () => { ro = { off: 0, day: '', data: null }; renderRoster(); }, compose: renderCompose, review: () => reviewOpen('sup') })[v](); window.scrollTo(0, 0); }
+function show(v){ view = v; ({ home: renderHome, forgot: renderForgot, leave: renderLeave, roster: () => { ro = { off: 0, day: '', data: null }; renderRoster(); }, compose: renderCompose, review: () => reviewOpen('sup'), vote: openVote, voteres: () => openVoteRes() })[v](); window.scrollTo(0, 0); }
 const staffCred = () => ({ id: me.id, pin: me.pin, device: deviceId() });
 
 function renderLogin(msg = ''){
@@ -478,6 +503,7 @@ function renderHome(){
       </div>
       ${pushCard()}
       ${me.role === 'SUPERVISOR' || me.role === 'ADMIN' ? `<button class="linkbtn sup" id="msgBtn" style="margin:0 0 12px"><div><b>📢 ${t('ntTitle')}</b><span>${t('ntSub')}</span></div><i>›</i></button>` : ''}
+      ${voteCard()}
       ${noticesCard()}
       <div class="punch">
         <button class="in" data-t="IN">${t('checkIn')}<small>${t('startShift')}</small></button>
@@ -487,6 +513,7 @@ function renderHome(){
       <button class="linkbtn" id="leaveBtn"><div><b>${t('leaveBtn')}${(me.leaves || []).some(l => l.status === 'PENDING') ? ` <span class="pill PENDING">${t('PENDING')}</span>` : ''}</b><span>${balLine() || t('leaveSub')}</span></div><i>›</i></button>
       <button class="linkbtn" id="rosterBtn"><div><b>📅 ${t('rosterBtn')}</b><span>${t('rosterSub')}</span></div><i>›</i></button>
       ${me.role === 'SUPERVISOR' ? `<button class="linkbtn sup" id="supBtn"><div><b>${t('supBtn')}</b><span>${t('supSub')}</span></div><i>›</i></button>` : ''}
+      ${me.canResults ? `<button class="linkbtn sup" id="vrBtn"><div><b>🏆 ${t('vrTitle')}</b><span>${t('vrSub')}</span></div><i>›</i></button>` : ''}
       ${me.role === 'ADMIN' ? `<button class="linkbtn sup" id="supBtn"><div><b>${t('adminBtn')}</b><span>${t('adminSub')}</span></div><i>›</i></button>` : ''}
       <div class="card" style="margin-top:14px">
         <h3>${t('thisMonth')}</h3>
@@ -501,6 +528,8 @@ function renderHome(){
   $('#rosterBtn').onclick = () => show('roster');
   if ($('#pushBtn')) $('#pushBtn').onclick = askPush;
   if ($('#msgBtn')) $('#msgBtn').onclick = () => show('compose');
+  if ($('#vtBtn')) $('#vtBtn').onclick = () => show('vote');
+  if ($('#vrBtn')) $('#vrBtn').onclick = () => show('voteres');
   bindComments();
   initPush(); markNoticesSeen();
   clearInterval(clockTimer);
@@ -554,7 +583,7 @@ function renderForgot(){
 async function refresh(){
   try{
     const r = await api('login', staffCred());
-    Object.assign(me, { name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [], balance: r.balance || null, pushAppId: r.pushAppId || '', notices: r.notices || [] });
+    Object.assign(me, { name: r.name, position: r.position, role: r.role, hasRef: r.hasRef, history: r.history, requests: r.requests, leaves: r.leaves || [], teamLeaves: r.teamLeaves || [], balance: r.balance || null, pushAppId: r.pushAppId || '', notices: r.notices || [], vote: r.vote || null, canResults: !!r.canResults });
     store.set('hrlta_user', JSON.stringify(me)); if (view === 'home') renderHome();
   }catch(e){
     if (/PIN|locked|active|ລະຫັດ|ລັອກ/i.test(e.message)) { store.del('hrlta_user'); renderLogin(e.message); }
@@ -1147,6 +1176,143 @@ async function renderNotifyCard(){
 }
 
 /* ---- leave balance (from the admin's Leave Balance tab) ---- */
+/* ---------- best staff vote (supervisors; results only for Samboun) ---------- */
+const fmtDM = d => { const p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d; };
+function voteCard(){
+  const v = me.vote; if (!v || !v.open) return '';
+  const saved = voteLoad(v.month);
+  return `<div class="vcard"><div class="hd"><div class="tr">🏆</div><div><b>${t('vtTitle')}</b><small>${esc(v.month)}</small></div></div>
+    <small style="margin-top:8px">${t('vtOpenTill')} <b style="font-size:13px">${esc(fmtDM(v.closes))}</b> · ${v.done ? t('vtDoneShort') : t('vtNotYet')}</small>
+    ${v.done ? '' : `<button class="go" id="vtBtn">${saved && Object.keys(saved.scores || {}).length ? t('vtContinue') : t('vtStart')}</button>`}</div>`;
+}
+let vt = null;
+function voteKey(m){ return 'hrlta_vote_' + me.id + '_' + m; }
+function voteLoad(m){ try{ return JSON.parse(store.get(voteKey(m)) || 'null'); }catch(e){ return null; } }
+function voteSave(){ try{ store.set(voteKey(vt.month), JSON.stringify({ idx: vt.idx, scores: vt.scores })); }catch(e){} }
+async function openVote(){
+  app.innerHTML = `${topbar()}<main><div class="card muted">…</div></main>`;
+  try{
+    const r = await api('voteGet', staffCred());
+    me.vote = r.vote; store.set('hrlta_user', JSON.stringify(me));
+    if (!r.vote || !r.vote.open) throw new Error(t('vtClosed'));
+    if (r.vote.done) throw new Error(t('vtAlready'));
+    const list = r.candidates.A.map(p => ({ ...p, g: 'A' })).concat(r.candidates.S.map(p => ({ ...p, g: 'S' })));
+    const saved = voteLoad(r.vote.month) || {};
+    vt = { month: r.vote.month, closes: r.vote.closes, q: r.questions, list, nA: r.candidates.A.length, idx: Math.min(saved.idx || 0, list.length), scores: saved.scores || {} };
+    renderVote();
+  }catch(e){ app.innerHTML = `${topbar()}<main><div class="card"><p>${esc(e.message)}</p><button class="btn" id="vtHome">${t('vtHome')}</button></div></main>`; $('#vtHome').onclick = () => show('home'); }
+}
+function renderVote(){
+  const N = vt.list.length;
+  if (vt.idx >= N) return renderVoteReview();
+  const p = vt.list[vt.idx], sc = vt.scores[p.id] || (vt.scores[p.id] = Array(vt.q.length).fill(0));
+  const inG = p.g === 'A' ? vt.idx + 1 : vt.idx - vt.nA + 1, gN = p.g === 'A' ? vt.nA : N - vt.nA;
+  const nextP = vt.list[vt.idx + 1];
+  app.innerHTML = `
+    ${topbar(`<button id="vtBack">‹ ${t('back')}</button>`)}
+    <main>
+      <div class="muted" style="font-size:13px">${t(p.g === 'A' ? 'vtPart1' : 'vtPart2')}: ${t(p.g === 'A' ? 'vtA' : 'vtS')} · ${inG} / ${gN}</div>
+      <div class="vprog"><i style="width:${Math.round((vt.idx) / N * 100)}%"></i></div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(p.name)}</h2><span class="pill" style="background:#14284B;color:#FFE08A">${t(p.g === 'A' ? 'vtA' : 'vtS')}</span></div>
+        <div class="muted" style="font-size:13px;margin:2px 0 4px">${t('vtScale')}</div>
+        ${vt.q.map((q, i) => `<div class="vq"><div class="t">${i + 1}. ${esc(LANG === 'lo' ? q[1] : q[0])}</div>
+          <div class="vsc">${[1,2,3,4,5].map(n => `<button data-q="${i}" data-n="${n}" class="${sc[i] === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>`).join('')}
+        <div class="err" id="vtErr"></div>
+      </div>
+      <div class="vnav">${vt.idx > 0 ? `<button class="pv" id="vtPrev">${t('vtPrev')}</button>` : ''}<button class="nx" id="vtNext">${nextP ? t('vtNext') + ': ' + esc(nextP.name) + ' ›' : t('vtReview') + ' ›'}</button></div>
+      <div class="muted" style="text-align:center;font-size:12px;margin-top:10px">${t('vtSelf')}</div>
+    </main>`;
+  bindLang(renderVote);
+  $('#vtBack').onclick = () => show('home');
+  app.querySelectorAll('.vsc button').forEach(b => b.onclick = () => {
+    sc[+b.dataset.q] = +b.dataset.n; voteSave();
+    b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  });
+  if ($('#vtPrev')) $('#vtPrev').onclick = () => { vt.idx--; voteSave(); renderVote(); window.scrollTo(0, 0); };
+  $('#vtNext').onclick = () => {
+    if (sc.some(x => !x)) { $('#vtErr').textContent = t('vtMissing'); return; }
+    vt.idx++; voteSave(); renderVote(); window.scrollTo(0, 0);
+  };
+}
+function renderVoteReview(){
+  const avg = a => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(2);
+  const part = g => vt.list.map((p, i) => ({ p, i })).filter(x => x.p.g === g).map(x => `<div class="vsum" data-i="${x.i}"><span>${esc(x.p.name)} <small class="muted">${t('vtEdit')}</small></span><b>${avg(vt.scores[x.p.id] || [0])}</b></div>`).join('');
+  app.innerHTML = `
+    ${topbar(`<button id="vtPrev">${t('vtPrev')}</button>`)}
+    <main>
+      <div class="card"><h2 style="margin-top:0">${t('vtCheck')}</h2>
+        <h3>${t('vtA')}</h3>${part('A')}
+        <h3 style="margin-top:14px">${t('vtS')}</h3>${part('S')}
+        <div class="err" id="vtErr"></div>
+        <button class="btn" id="vtSend" style="margin-top:14px">${t('vtSend')}</button>
+        <div class="muted" style="text-align:center;font-size:12px;margin-top:8px">${t('vtOnce')}</div>
+      </div>
+    </main>`;
+  bindLang(renderVoteReview);
+  $('#vtPrev').onclick = () => { vt.idx = vt.list.length - 1; renderVote(); };
+  app.querySelectorAll('.vsum').forEach(d => d.onclick = () => { vt.idx = +d.dataset.i; renderVote(); window.scrollTo(0, 0); });
+  $('#vtSend').onclick = async () => {
+    if (!confirm(t('vtSendQ'))) return;
+    const b = $('#vtSend'); b.disabled = true;
+    try{
+      const scores = {}; vt.list.forEach(p => scores[p.id] = vt.scores[p.id]);
+      const r = await api('voteSubmit', { ...staffCred(), scores });
+      me.vote = r.vote; store.set('hrlta_user', JSON.stringify(me)); store.del(voteKey(vt.month));
+      app.innerHTML = `${topbar()}<main><div class="card" style="text-align:center;padding:28px 18px;margin-top:30px">
+        <div style="font-size:60px">✅</div><h2>${t('vtThanks')}</h2><div class="muted">${t('vtThanksSub')}</div>
+        <div style="margin:16px 0;padding:12px;border-radius:12px;background:#F4F6FA;text-align:left">✔ ${t('vtA')}: ${r.counted.A} ${t('vtPeople')}<br>✔ ${t('vtS')}: ${r.counted.S} ${t('vtPeople')}<br><span class="muted">${t('vtSentAt')} ${esc(r.time)}</span></div>
+        <div class="muted">${t('vtResultAfter')} ${esc(fmtDM(vt.closes))}. ${t('vtOnce')}</div>
+        <button class="btn" id="vtHome" style="margin-top:16px">${t('vtHome')}</button></div></main>`;
+      $('#vtHome').onclick = () => show('home');
+    }catch(e){ b.disabled = false; $('#vtErr').textContent = e.message; }
+  };
+}
+let vr = { tab: 'A', month: '', data: null, open: '' };
+async function openVoteRes(month){
+  app.innerHTML = `${topbar()}<main><div class="card muted">…</div></main>`;
+  try{ vr.data = await api('voteResults', { ...staffCred(), month: month || '' }); vr.month = vr.data.month; renderVoteRes(); }
+  catch(e){ app.innerHTML = `${topbar()}<main><div class="card"><p>${esc(e.message)}</p><button class="btn" id="vtHome">${t('vtHome')}</button></div></main>`; $('#vtHome').onclick = () => show('home'); }
+}
+function renderVoteRes(){
+  const d = vr.data, list = vr.tab === 'A' ? d.attendants : d.supervisors, medal = ['🥇','🥈','🥉'];
+  const total = d.voted.length + d.notVoted.length, pct = total ? Math.round(d.voted.length / total * 100) : 0;
+  const months = d.months.length ? d.months : [d.month];
+  app.innerHTML = `
+    ${topbar(`<button id="vtBack">‹ ${t('back')}</button>`)}
+    <main>
+      <h2 style="margin:4px 0">🏆 ${t('vrTitle')}</h2>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span class="muted">${t('vrMonth')}</span><select id="vrMonth">${months.map(m => `<option ${m === d.month ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+      ${d.window.month < d.window.first ? `<div class="card muted">${t('vrStarts')} ${esc(fmtDM(d.window.first + '-27'))}.</div>` : ''}
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>${t('vrVoted')} ${d.voted.length}${total ? ' / ' + total : ''}</b>
+        ${d.notVoted.length ? `<div class="muted" style="font-size:13px">${t('vrNotVoted')}: ${d.notVoted.map(v => esc(v.name)).join(', ')}</div>` : ''}</div>${total ? `<b style="font-size:24px;color:#C9971E">${pct}%</b>` : ''}</div>
+        ${total ? `<div class="vbar" style="margin-top:8px"><i style="width:${pct}%"></i></div>` : ''}</div>
+      <div class="card">
+        <div class="vtabs"><button data-t="A" class="${vr.tab === 'A' ? 'on' : ''}">🏆 ${t('vrAward')}</button><button data-t="S" class="${vr.tab === 'S' ? 'on' : ''}">${t('vtS')}</button></div>
+        ${vr.tab === 'S' ? `<div class="muted" style="font-size:12px;margin-bottom:4px">${t('vrInfo')}</div>` : ''}
+        ${list.length ? list.map((x, i) => `<div class="vrow"><div class="rk">${vr.tab === 'A' && i < 3 ? medal[i] : i + 1}</div><div style="flex:1"><b>${esc(x.name)}</b> <small class="muted">${x.votes} ${t('vrVotes')}</small><div class="vbar"><i style="width:${Math.round(x.avg / 5 * 100)}%"></i></div></div><b>${x.avg.toFixed(2)}</b></div>`).join('')
+          : `<div class="muted">${t('vrNone')}</div>`}
+        ${list.length ? `<div class="muted" style="font-size:12px;margin-top:6px;text-align:center">${t('vrAvg')}</div>` : ''}
+      </div>
+      ${d.detail.length ? `<div class="card"><h3 style="margin-top:0">${t('vrByVoter')}</h3>${d.detail.map((v, i) => `<details style="border-top:1px solid var(--line);padding:8px 0"><summary><b>${esc(v.name)}</b> <small class="muted">${esc(v.time)}</small></summary>
+        <table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:6px"><tr><th style="text-align:left">${t('vtTitle').split(' ')[0] && ''}</th>${d.questions.map((q, k) => `<th>${k + 1}</th>`).join('')}<th>Ø</th></tr>
+        ${v.scores.map(s => `<tr style="border-top:1px solid #EEF1F7"><td>${esc(s.name)}${s.group === 'Supervisor' ? ' <small class="muted">S</small>' : ''}</td>${s.q.map(n => `<td style="text-align:center">${n}</td>`).join('')}<td style="text-align:center"><b>${s.avg.toFixed(2)}</b></td></tr>`).join('')}</table></details>`).join('')}
+        <button class="btn" id="vrCsv" style="margin-top:12px;background:#1F9E5A">${t('vrCsv')}</button></div>` : ''}
+    </main>`;
+  bindLang(renderVoteRes);
+  $('#vtBack').onclick = () => show('home');
+  $('#vrMonth').onchange = e => openVoteRes(e.target.value);
+  app.querySelectorAll('.vtabs button').forEach(b => b.onclick = () => { vr.tab = b.dataset.t; renderVoteRes(); });
+  if ($('#vrCsv')) $('#vrCsv').onclick = () => {
+    const q = d.questions.length, rows = [['Month','Voter','Time','Group','Name'].concat(d.questions.map((x, i) => 'Q' + (i + 1) + ' ' + x[0]), ['Average'])];
+    d.detail.forEach(v => v.scores.forEach(s => rows.push([d.month, v.name, v.time, s.group, s.name].concat(s.q, [s.avg]))));
+    rows.push([]); rows.push(['Ranking','Best Attendant']); d.attendants.forEach((x, i) => rows.push([i + 1, x.name, x.avg, x.votes + ' votes']));
+    rows.push([]); rows.push(['Ranking','Supervisors (information only)']); d.supervisors.forEach((x, i) => rows.push([i + 1, x.name, x.avg, x.votes + ' votes']));
+    const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'Best staff vote ' + d.month + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+}
+
 function balLine(){
   const b = me.balance; if (!b || !b.items.length) return '';
   return b.items.map(x => `${x.type} ${x.left}/${x.total}`).join(' · ') + ' ' + t('balLeft');
