@@ -759,7 +759,7 @@ const FOLDERS = [
   { k: 'scan',  ic: '📋', t: ['Scan Log', 'ບັນທຶກການສະແກນ'],            s: ['Check-ins, check-outs, who has not scanned', 'ເຂົ້າ-ອອກວຽກ, ຜູ້ທີ່ຍັງບໍ່ສະແກນ'] },
   { k: 'req',   ic: '🕒', t: ['Forgot-scan Requests', 'ຄຳຂໍລືມສະແກນ'],   s: ['Approve requests, add a missed scan', 'ອະນຸມັດຄຳຂໍ, ເພີ່ມການສະແກນທີ່ລືມ'] },
   { k: 'leave', ic: '🏖️', t: ['Staff Leave', 'ການລາພັກ'],               s: ['Approve, add or change leave', 'ອະນຸມັດ, ເພີ່ມ ຫຼື ແກ້ໄຂການລາ'], admin: true },
-  { k: 'roster',ic: '📅', t: ['Staff Roster', 'ຕາຕະລາງວຽກ'],            s: ['Who works on which shift', 'ໃຜເຮັດວຽກກະໃດ'], open: () => show('roster') },
+  { k: 'roster',ic: '📅', t: ['Staff Roster', 'ຕາຕະລາງວຽກ'],            s: ['Who works on which shift', 'ໃຜເຮັດວຽກກະໃດ'], open: () => { rosterBack = true; show('roster'); } },
   { k: 'msg',   ic: '💬', t: ['Messages', 'ຂໍ້ຄວາມ'],                    s: ['Messages and comments', 'ຂໍ້ຄວາມ ແລະ ຄຳເຫັນ'] },
   { k: 'dl',    ic: '⬇️', t: ['Download Records', 'ດາວໂຫຼດຂໍ້ມູນ'],      s: ['Scans and leave as Excel / CSV', 'ການສະແກນ ແລະ ການລາ ເປັນ Excel / CSV'], admin: true },
   { k: 'staff', ic: '👥', t: ['Staff Phones & Roles', 'ພະນັກງານ ແລະ ໂທລະສັບ'], s: ['Who is set up on which phone', 'ໃຜໃຊ້ໂທລະສັບໃດ'], admin: true },
@@ -1477,14 +1477,16 @@ function periodOffset(ymd){
   const key = s => { let y = +s.slice(0, 4), m = +s.slice(5, 7); if (+s.slice(8, 10) >= 26) m++; return y * 12 + m; };
   return key(ymd) - key(today());
 }
+let rosterBack = false;
+function rosterGoBack(){ if (rosterBack) { rosterBack = false; rv.folder = ''; reviewOpen(rv.mode, rv.date); } else show('home'); }
 async function renderRoster(off){
   if (off !== undefined && off !== ro.off) { ro.off = off; ro.data = null; ro.day = ''; }
   const head = topbar(`<button id="backBtn">‹ ${t('back')}</button>`);
   if (!ro.data){
     app.innerHTML = head + `<main><div class="card muted">${t('wait')}…</div></main>`;
-    $('#backBtn').onclick = () => show('home');
-    try{ ro.data = await api('roster', { ...staffCred(), offset: ro.off }); }
-    catch(e){ app.innerHTML = head + `<main><div class="card err">${esc(e.message)}</div></main>`; $('#backBtn').onclick = () => show('home'); return; }
+    $('#backBtn').onclick = rosterGoBack;
+    try{ ro.data = await api('roster', { ...(rosterBack && rv.mode === 'admin' ? { admin: adminPin } : staffCred()), offset: ro.off }); }
+    catch(e){ app.innerHTML = head + `<main><div class="card err">${esc(e.message)}</div></main>`; $('#backBtn').onclick = rosterGoBack; return; }
   }
   const d = ro.data;
   const nav = `<div class="lvmonth"><button id="rPrev" ${ro.off <= -1 ? 'disabled' : ''}>‹</button><b>${d.none ? '' : esc(fmtDay(d.from)) + ' – ' + esc(fmtDay(d.to))}</b><button id="rNext" ${ro.off >= 1 ? 'disabled' : ''}>›</button></div>`;
@@ -1509,9 +1511,9 @@ async function renderRoster(off){
     app.innerHTML = head + `<main>
       <div class="card">
         <div class="who">${t('rosterTitle')}</div>
-        <div class="hello">${esc(me.name)}</div>
+        <div class="hello">${esc((me && me.name) || '')}</div>
         ${nav}
-        ${mine ? `<div class="rcal">${cells}</div>` : `<div class="err">${t('rosterNoMe')}</div>`}
+        ${mine ? `<div class="rcal">${cells}</div>` : (me ? `<div class="err">${t('rosterNoMe')}</div>` : '')}
         <div class="rlegend">${['M','E','N','OFF','AL','SL','UPL','PH'].map(s => `<span class="sc-${s}"><i></i>${shiftLbl(s)}</span>`).join('')}</div>
         <div class="muted" style="margin-top:6px">${t('rosterTap')}</div>
       </div>
@@ -1532,7 +1534,7 @@ async function renderRoster(off){
     };
   }
   bindLang(() => renderRoster());
-  $('#backBtn').onclick = () => show('home');
+  $('#backBtn').onclick = rosterGoBack;
   if ($('#rPrev')) $('#rPrev').onclick = () => renderRoster(ro.off - 1);
   if ($('#rNext')) $('#rNext').onclick = () => renderRoster(ro.off + 1);
 }
