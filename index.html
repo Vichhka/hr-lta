@@ -202,6 +202,25 @@
   body.xmas main .linkbtn{box-shadow:0 6px 22px rgba(0,0,0,.25)}
   body.xmas main{padding-bottom:34vh}
   body.xmas main .last,body.xmas main>.muted,body.xmas main>p,body.xmas main>h2,body.xmas main>h3{color:#fff;background:rgba(8,22,49,.62);border-radius:12px;padding:8px 12px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px;padding:10px;background:#F3F6FB;border-radius:12px}
+.sfbar .sfday{display:flex;gap:6px;align-items:center;flex:1 1 100%}
+.sfbar .sfday input{flex:1;margin:0;padding:9px;font-size:15px}
+.sfbar .sfday button{border:1px solid #CBD5E1;background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:16px;cursor:pointer}
+.sfbar .sfday button:disabled{opacity:.35}
+.sfbar>input{flex:1 1 100%;margin:0;padding:9px;font-size:15px}
+.sfbar .sfsel{display:flex;gap:6px;flex:1 1 100%}
+.sfbar select{flex:1;margin:0;padding:9px;font-size:15px}
+.fdgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+@media(min-width:760px){.fdgrid{grid-template-columns:repeat(4,1fr)}}
+.fd{position:relative;text-align:left;border:0;border-radius:18px;padding:16px 14px 14px;background:#fff;box-shadow:0 2px 10px rgba(10,20,50,.12);cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:132px;font-family:inherit;color:#14284B}
+.fd .fic{font-size:30px;width:52px;height:52px;border-radius:14px;background:#EEF3FB;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.fd b{font-size:15px;line-height:1.25}
+.fd small{font-size:12px;color:#64748B;line-height:1.3}
+.fd em{position:absolute;top:12px;right:10px;font-style:normal;font-size:11px;font-weight:800;background:#E11D48;color:#fff;border-radius:999px;padding:3px 8px}
+.fd:active{transform:scale(.98)}
+.fdhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;background:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 2px 8px rgba(10,20,50,.10)}
+.fdhead button{border:1px solid #CBD5E1;background:#F8FAFC;border-radius:10px;padding:8px 12px;font-weight:700;font-family:inherit;cursor:pointer}
+.fdhead b{font-size:16px;color:#14284B}
 </style>
 </head>
 <body>
@@ -287,7 +306,8 @@ const TXT = {
   allScanned:['Everyone scanned.','ທຸກຄົນສະແກນແລ້ວ.'],
   staff:['Staff','ພະນັກງານ'], note:['Note','ໝາຍເຫດ'], choose:['— choose —','— ເລືອກ —'],
   add:['Add & approve','ເພີ່ມ ແລະ ອະນຸມັດ'], added:['Added and approved.','ເພີ່ມ ແລະ ອະນຸມັດແລ້ວ.'],
-  scans:['Scans','ການສະແກນ'], noScans:['No scans for this day.','ບໍ່ມີການສະແກນໃນມື້ນີ້.'],
+  scans:['Scans','ການສະແກນ'], sfToday:['Today','ມື້ນີ້'], sfName:['Name or ID','ຊື່ ຫຼື ລະຫັດ'], sfAllType:['In + Out','ເຂົ້າ + ອອກ'], sfAllSt:['All status','ທຸກສະຖານະ'],
+  sfShow:['Showing {n} of {t} scans','ສະແດງ {n} ຈາກ {t} ການສະແກນ'], sfNone:['No scans match the filter.','ບໍ່ມີການສະແກນທີ່ກົງກັບຕົວກັ່ນຕອງ.'], noScans:['No scans for this day.','ບໍ່ມີການສະແກນໃນມື້ນີ້.'],
   ok:['✓ OK','✓ ຖືກຕ້ອງ'], flag:['⚑ Flag','⚑ ມີບັນຫາ'],
   flagQ:['Why flag this scan? (e.g. not at work, wrong person)','ເປັນຫຍັງຈຶ່ງໝາຍວ່າມີບັນຫາ? (ຕົວຢ່າງ: ບໍ່ໄດ້ມາວຽກ, ຜິດຄົນ)'],
   flagDef:['Check this scan','ກວດການສະແກນນີ້'],
@@ -719,7 +739,7 @@ function snap(){
 }
 
 /* ======================= VERIFY & APPROVE (supervisor + admin) ======================= */
-let rv = { mode: 'sup', date: today(), data: null };
+let rv = { mode: 'sup', date: today(), data: null, f: { name: '', type: '', st: '' }, folder: '' };
 // mode 'admin' = admin PIN screen (#admin); mode 'sup' = staff login (SUPERVISOR or ADMIN role)
 const rvCred = () => rv.mode === 'admin' ? { admin: adminPin } : staffCred();
 
@@ -735,6 +755,39 @@ async function reviewOpen(mode, date){
   renderReview();
 }
 
+const FOLDERS = [
+  { k: 'scan',  ic: '📋', t: ['Scan Log', 'ບັນທຶກການສະແກນ'],            s: ['Check-ins, check-outs, who has not scanned', 'ເຂົ້າ-ອອກວຽກ, ຜູ້ທີ່ຍັງບໍ່ສະແກນ'] },
+  { k: 'req',   ic: '🕒', t: ['Forgot-scan Requests', 'ຄຳຂໍລືມສະແກນ'],   s: ['Approve requests, add a missed scan', 'ອະນຸມັດຄຳຂໍ, ເພີ່ມການສະແກນທີ່ລືມ'] },
+  { k: 'leave', ic: '🏖️', t: ['Staff Leave', 'ການລາພັກ'],               s: ['Approve, add or change leave', 'ອະນຸມັດ, ເພີ່ມ ຫຼື ແກ້ໄຂການລາ'], admin: true },
+  { k: 'roster',ic: '📅', t: ['Staff Roster', 'ຕາຕະລາງວຽກ'],            s: ['Who works on which shift', 'ໃຜເຮັດວຽກກະໃດ'], open: () => show('roster') },
+  { k: 'msg',   ic: '💬', t: ['Messages', 'ຂໍ້ຄວາມ'],                    s: ['Messages and comments', 'ຂໍ້ຄວາມ ແລະ ຄຳເຫັນ'] },
+  { k: 'dl',    ic: '⬇️', t: ['Download Records', 'ດາວໂຫຼດຂໍ້ມູນ'],      s: ['Scans and leave as Excel / CSV', 'ການສະແກນ ແລະ ການລາ ເປັນ Excel / CSV'], admin: true },
+  { k: 'staff', ic: '👥', t: ['Staff Phones & Roles', 'ພະນັກງານ ແລະ ໂທລະສັບ'], s: ['Who is set up on which phone', 'ໃຜໃຊ້ໂທລະສັບໃດ'], admin: true },
+  { k: 'qr',    ic: '🔳', t: ['Entrance QR Screen', 'ໜ້າຈໍ QR ທາງເຂົ້າ'],  s: ['Link for the entrance computer', 'ລິ້ງສຳລັບຄອມທາງເຂົ້າ'], admin: true }
+];
+const fT = a => a[LANG === 'lo' ? 1 : 0];
+function folderGrid(d, admin, pending){
+  const notChecked = d.rows.filter(r => !r.status && r.source !== 'MANUAL').length, flagged = d.rows.filter(r => r.status === 'FLAG').length;
+  const lvPend = (d.leaves || []).filter(l => l.status === 'PENDING').length;
+  const badge = { scan: notChecked ? notChecked + ' ' + fT(['to check', 'ລໍຖ້າກວດ']) : '', req: pending.length ? pending.length + ' ' + fT(['waiting', 'ລໍຖ້າ']) : '', leave: lvPend ? lvPend + ' ' + fT(['waiting', 'ລໍຖ້າ']) : '' };
+  if (flagged) badge.scan = (badge.scan ? badge.scan + ' · ' : '') + flagged + ' ⚑';
+  const list = FOLDERS.filter(f => admin || !f.admin);
+  const cur = FOLDERS.find(f => f.k === rv.folder);
+  return `<div id="fdGrid" class="fdgrid">${list.map(f => `<button class="fd" data-fd="${f.k}"><span class="fic">${f.ic}</span><b>${fT(f.t)}</b><small>${fT(f.s)}</small>${badge[f.k] ? `<em>${esc(badge[f.k])}</em>` : ''}</button>`).join('')}</div>
+    <div id="fdHead" class="fdhead"><button id="fdBack">‹ ${fT(['All folders', 'ໂຟນເດີທັງໝົດ'])}</button><b>${cur ? cur.ic + ' ' + fT(cur.t) : ''}</b></div>`;
+}
+function folderApply(){
+  const on = !!rv.folder;
+  $('#fdGrid').style.display = on ? 'none' : '';
+  $('#fdHead').style.display = on ? '' : 'none';
+  document.querySelectorAll('[data-sec]').forEach(el => { el.style.display = on && el.dataset.sec === rv.folder ? '' : 'none'; });
+  document.querySelectorAll('[data-fd]').forEach(b => b.onclick = () => {
+    const f = FOLDERS.find(x => x.k === b.dataset.fd);
+    if (f.open) { rv.folder = ''; return f.open(); }
+    rv.folder = f.k; renderReview(); window.scrollTo(0, 0);
+  });
+  $('#fdBack').onclick = () => { rv.folder = ''; renderReview(); window.scrollTo(0, 0); };
+}
 function renderReview(){
   const d = rv.data, admin = !!d.admin, pinMode = rv.mode === 'admin';
   const pending = d.requests.filter(r => r.status === 'PENDING');
@@ -748,21 +801,22 @@ function renderReview(){
   app.innerHTML = `
     ${topbar(tools)}
     <main class="${admin ? 'wide' : ''}">
-      <div class="card"><div class="row">
+      ${folderGrid(d, admin, pending)}
+      <div class="card" data-sec="scan"><div class="row">
         <div><label>${t('day')}</label><input type="date" id="day" value="${esc(d.date)}"></div>
         <button class="btn" id="reload">${t('refresh')}</button>
       </div></div>
-      ${admin ? `<div class="stats">
+      ${admin ? `<div class="stats" data-sec="scan">
         <div class="stat"><b>${inIds.size}</b><span>${t('checkedIn')}</span></div>
         <div class="stat"><b>${outIds.size}</b><span>${t('checkedOut')}</span></div>
         <div class="stat"><b>${pending.length}</b><span>${t('waiting')}</span></div>
         <div class="stat"><b>${d.rows.filter(r => r.status === 'FLAG').length}</b><span>${t('flagged')}</span></div>
       </div>` : ''}
-      ${admin ? '<div class="card" id="lvCard"></div>' : ''}
-      <div class="card" id="ntCard"></div>
+      ${admin ? '<div class="card" id="lvCard" data-sec="leave"></div>' : ''}
+      <div class="card" id="ntCard" data-sec="msg"></div>
       <div class="${admin ? 'cols' : ''}">
         <div>
-          ${pending.length || decided.length ? `<div class="card">
+          ${pending.length || decided.length ? `<div class="card" data-sec="req">
             <h3>${t('pendingReq')} ${pending.length ? `<span class="badge">${pending.length}</span>` : ''}</h3>
             ${pending.map(r => `
               <div class="req">
@@ -773,12 +827,12 @@ function renderReview(){
               </div>`).join('') || `<div class="muted">${t('noPending')}</div>`}
             ${decided.length ? `<ul class="hist" style="margin-top:8px">${decided.map(r => `<li><span>${esc(r.name)} · ${esc(fmtDay(r.date))} · ${t('sh' + r.shift)} · ${t('m' + r.missing)}<br><span class="muted">${t('by')} ${esc(r.by)}</span></span><span class="pill ${esc(r.status)}">${t(r.status)}</span></li>`).join('')}</ul>` : ''}
           </div>` : ''}
-          <div class="card">
+          <div class="card" data-sec="scan">
             <h3>${t('noScanDay')} (${missing.length})</h3>
             <div class="muted" style="margin-bottom:8px">${t('noScanHint')}</div>
             <div class="chips">${missing.map(s => `<button class="chip" data-pick="${esc(s.id)}">${esc(s.name)}</button>`).join('') || `<span class="muted">${t('allScanned')}</span>`}</div>
           </div>
-          <div class="card" id="addCard">
+          <div class="card" id="addCard" data-sec="req">
             <h3>${t('addFor')}</h3>
             <div class="muted">${t('addForSub')}</div>
             <label>${t('staff')}</label>
@@ -792,24 +846,32 @@ function renderReview(){
           </div>
         </div>
         <div>
-          <div class="card">
+          <div class="card" data-sec="scan">
             <h3>${t('scans')} · ${esc(fmtDay(d.date))}</h3>
+            <div class="sfbar">
+              <div class="sfday"><button id="sfPrev" aria-label="previous day">‹</button><input type="date" id="sfDate" value="${esc(d.date)}" max="${today()}"><button id="sfNext" aria-label="next day" ${d.date >= today() ? 'disabled' : ''}>›</button><button id="sfToday">${t('sfToday')}</button></div>
+              <input id="sfName" placeholder="🔍 ${t('sfName')}" value="${esc(rv.f.name)}">
+              <div class="sfsel"><select id="sfType"><option value="">${t('sfAllType')}</option><option value="IN" ${rv.f.type === 'IN' ? 'selected' : ''}>${t('wIN')}</option><option value="OUT" ${rv.f.type === 'OUT' ? 'selected' : ''}>${t('wOUT')}</option></select>
+              <select id="sfSt"><option value="">${t('sfAllSt')}</option><option value="NONE" ${rv.f.st === 'NONE' ? 'selected' : ''}>${t('notChecked')}</option><option value="OK" ${rv.f.st === 'OK' ? 'selected' : ''}>OK</option><option value="FLAG" ${rv.f.st === 'FLAG' ? 'selected' : ''}>${t('flagged')}</option></select></div>
+              <div class="muted" id="sfCount" style="font-size:13px"></div>
+            </div>
             <div class="muted" style="margin-bottom:6px">${t('verifyHint')}</div>
             ${rows.map(r => `
-              <div class="scan ${esc(r.status)}">
+              <div class="scan ${esc(r.status)}" data-fn="${esc(String(r.name || '').toLowerCase() + ' ' + String(r.id || '').toLowerCase())}" data-fty="${esc(r.type)}" data-fst="${esc(r.status || 'NONE')}">
                 <div class="info">
-                  <b>${esc(r.time.slice(0,5))} · ${esc(r.name)}</b> <span class="tag ${esc(r.type)}">${t('w' + r.type)}</span>
+                  <b>${esc(String(r.time).replace(/^(\d):/, '0$1:').slice(0,5))} · ${esc(r.name)}</b> <span class="tag ${esc(r.type)}">${t('w' + r.type)}</span>
                   <div>${esc(r.id)}${r.source === 'MANUAL' ? ` · <span class="pill MANUAL">${t('manual')}</span>` : ''} · ${r.status ? `<span class="pill ${esc(r.status)}">${r.status === 'OK' ? 'OK' : t('flagged')}</span> ${t('by')} ${esc(r.by)}${r.status === 'FLAG' && r.note ? ' — ' + esc(r.note) : ''}` : t('notChecked')}</div>
                 </div>
                 ${r.source === 'MANUAL' || (!admin && r.id === me.id) ? '' : `<div class="acts">
                   <button class="y ${r.status === 'OK' ? 'on' : ''}" data-row="${r.row}" data-st="OK">${t('ok')}</button>
                   <button class="n ${r.status === 'FLAG' ? 'on' : ''}" data-row="${r.row}" data-st="FLAG">${t('flag')}</button></div>`}
               </div>`).join('') || `<div class="muted">${t('noScans')}</div>`}
+            <div class="muted" id="sfNone" style="display:none">${t('sfNone')}</div>
           </div>
         </div>
       </div>
       ${admin ? `
-      <div class="card">
+      <div class="card" data-sec="dl">
         <h3>Download records</h3>
         <div class="row">
           <div><label>From</label><input type="date" id="from" value="${esc(d.date.slice(0,8))}01"></div>
@@ -818,12 +880,12 @@ function renderReview(){
         </div>
         <div class="err" id="csvErr"></div>
       </div>
-      <div class="card">
+      <div class="card" data-sec="qr">
         <h3>Entrance QR screen</h3>
         <div class="muted">Open this link once on the entrance computer, then press F11 for full screen. Don't share it with staff.</div>
         <div class="copy" style="margin-top:8px"><input id="qrl" readonly value="${esc(qrLink)}"><button class="btn" style="width:auto;margin:0;padding:10px 14px" id="cp">Copy</button></div>
       </div>
-      <div class="card">
+      <div class="card" data-sec="staff">
         <h3>Staff phones & roles</h3>
         <div class="muted" style="margin-bottom:8px">To move someone to a new phone, clear their DeviceID cell in the Staff sheet.</div>
         <table><tbody>${d.staff.map(s => `<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td class="hide-sm">${esc(s.position)}</td><td>${s.role === 'SUPERVISOR' ? '<span class="pill PENDING">SUPERVISOR</span>' : ''}</td><td class="muted">${s.device === 'locked' ? '📱 phone set' : 'not logged in yet'}</td></tr>`).join('')}</tbody></table>
@@ -831,10 +893,25 @@ function renderReview(){
     </main>`;
 
   bindLang(renderReview);
+  folderApply();
   if (pinMode) $('#alog').onclick = () => { try{ sessionStorage.removeItem('hrlta_admin') }catch(e){} location.reload(); };
   else $('#backBtn').onclick = () => { refresh(); show('home'); };
   $('#reload').onclick = () => reviewOpen(rv.mode, $('#day').value || today());
   $('#day').onchange = () => reviewOpen(rv.mode, $('#day').value || today());
+  const sfGo = v => { if (v && v <= today()) reviewOpen(rv.mode, v); };
+  $('#sfDate').onchange = () => sfGo($('#sfDate').value);
+  $('#sfPrev').onclick = () => sfGo(addDays(d.date, -1));
+  $('#sfNext').onclick = () => sfGo(addDays(d.date, 1));
+  $('#sfToday').onclick = () => sfGo(today());
+  const sfApply = () => {
+    rv.f = { name: $('#sfName').value.trim().toLowerCase(), type: $('#sfType').value, st: $('#sfSt').value };
+    const all = [...document.querySelectorAll('.scan[data-fty]')]; let n = 0;
+    all.forEach(el => { const ok = (!rv.f.name || el.dataset.fn.indexOf(rv.f.name) >= 0) && (!rv.f.type || el.dataset.fty === rv.f.type) && (!rv.f.st || el.dataset.fst === rv.f.st);
+      el.style.display = ok ? '' : 'none'; if (ok) n++; });
+    $('#sfCount').textContent = t('sfShow').replace('{n}', n).replace('{t}', all.length);
+    $('#sfNone').style.display = all.length && !n ? '' : 'none';
+  };
+  $('#sfName').oninput = sfApply; $('#sfType').onchange = sfApply; $('#sfSt').onchange = sfApply; sfApply();
   document.querySelectorAll('[data-req]').forEach(b => b.onclick = async () => {
     if (b.dataset.dec === 'REJECTED' && !confirm(t('rejectQ'))) return;
     b.disabled = true;
